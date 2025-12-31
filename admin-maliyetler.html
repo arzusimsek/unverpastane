@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetim Paneli - Maliyetler | Ünver Pasta&Kafe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        :root {
+            --background: #ffffff;
+            --foreground: oklch(0.145 0 0);
+            --card: #ffffff;
+            --primary: #030213;
+            --primary-foreground: #ffffff;
+            --secondary: oklch(0.95 0.0058 264.53);
+            --secondary-foreground: #030213;
+            --muted: #ececf0;
+            --muted-foreground: #717182;
+            --accent: #e9ebef;
+            --accent-foreground: #030213;
+            --destructive: #d4183d;
+            --destructive-foreground: #ffffff;
+            --border: rgba(0, 0, 0, 0.1);
+            --input-background: #f3f3f5;
+        }
+        body { 
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--foreground);
+        }
+        .cost-card {
+            transition: all 0.2s ease;
+        }
+        .cost-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .material-input {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        .material-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-background">
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="admin-anasayfa.html">
+                <img src="/logo.jpeg" alt="Ünver Pasta&Kafe Admin" class="logo-image" style="height: 60px; width: auto;">
+            </a>
+        </div>
+        <div class="nav-right">
+            <a href="admin-anasayfa.html" class="nav-link">Ana Sayfa</a>
+            <a href="admin-siparisler.html" class="nav-link">Siparişler</a>
+            <a href="admin-stok.html" class="nav-link">Stok</a>
+            <a href="admin-kafe-satislari.html" class="nav-link">Kafe Satışları</a>
+            <a href="admin-maliyetler.html" class="nav-link admin-nav-active">Maliyetler</a>
+            <a href="admin-raporlar.html" class="nav-link">Raporlar</a>
+            <button onclick="adminLogout()" class="logout-btn-admin">Çıkış Yap</button>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- BAŞLIK -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">💰 Maliyetler</h1>
+            <p class="text-gray-600 mt-2">Ürün maliyetlerini ve malzeme fiyatlarını yönetin</p>
+        </div>
+
+        <!-- İKİ KOLON LAYOUT -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            
+            <!-- SOL KOLON: MALZEME FİYATLARI -->
+            <div class="space-y-6">
+                <div class="bg-white rounded-2xl shadow border border-gray-200 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold text-gray-900">🧪 Malzeme Fiyatları</h2>
+                        <button onclick="refreshMaterials()" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                            🔄 Yenile
+                        </button>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <input 
+                            type="text" 
+                            id="materialSearch" 
+                            placeholder="Malzeme ara..." 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            onkeyup="filterMaterials()"
+                        >
+                    </div>
+
+                    <div id="materialsContainer" class="space-y-3 max-h-96 overflow-y-auto">
+                        <!-- Malzemeler buraya yüklenecek -->
+                        <div class="text-center py-8 text-gray-500">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-4"></div>
+                            Malzemeler yükleniyor...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SAĞ KOLON: ÜRÜN MALİYETLERİ -->
+            <div class="space-y-6">
+                <div class="bg-white rounded-2xl shadow border border-gray-200 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold text-gray-900">🍰 Ürün Maliyetleri</h2>
+                        <button onclick="refreshCosts()" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors">
+                            📊 Hesapla
+                        </button>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <input 
+                            type="text" 
+                            id="productSearch" 
+                            placeholder="Ürün ara..." 
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                            onkeyup="filterProducts()"
+                        >
+                    </div>
+
+                    <div id="costsContainer" class="space-y-4 max-h-96 overflow-y-auto">
+                        <!-- Ürün maliyetleri buraya yüklenecek -->
+                        <div class="text-center py-8 text-gray-500">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>
+                            Maliyetler hesaplanıyor...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÖZET İSTATİSTİKLER -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl p-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-blue-100 text-sm">Toplam Malzeme</p>
+                        <p class="text-2xl font-bold" id="totalMaterials">-</p>
+                    </div>
+                    <div class="text-3xl opacity-80">🧪</div>
+                </div>
+            </div>
+            
+            <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-2xl p-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-green-100 text-sm">Toplam Ürün</p>
+                        <p class="text-2xl font-bold" id="totalProducts">-</p>
+                    </div>
+                    <div class="text-3xl opacity-80">🍰</div>
+                </div>
+            </div>
+            
+            <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-2xl p-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-purple-100 text-sm">Ortalama Maliyet</p>
+                        <p class="text-2xl font-bold" id="avgCost">-</p>
+                    </div>
+                    <div class="text-3xl opacity-80">💰</div>
+                </div>
+            </div>
+            
+            <div class="bg-gradient-to-r from-orange-500 to-orange-600 rounded-2xl p-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-orange-100 text-sm">En Yüksek Maliyet</p>
+                        <p class="text-2xl font-bold" id="maxCost">-</p>
+                    </div>
+                    <div class="text-3xl opacity-80">📈</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allMaterials = [];
+        let allCosts = [];
+
+        // Sayfa yüklendiğinde verileri çek
+        document.addEventListener('DOMContentLoaded', function() {
+            loadMaterials();
+            loadCosts();
+        });
+
+        // Malzemeleri yükle
+        async function loadMaterials() {
+            try {
+                const response = await fetch('/api/materials/all', {
+                    credentials: 'include'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const data = await response.json();
+                allMaterials = data.materials || [];
+                displayMaterials(allMaterials);
+                updateStats();
+                
+            } catch (error) {
+                console.error('❌ Malzemeler yüklenirken hata:', error);
+                document.getElementById('materialsContainer').innerHTML = `
+                    <div class="text-center py-8 text-red-500">
+                        ❌ Malzemeler yüklenemedi: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Malzemeleri görüntüle
+        function displayMaterials(materials) {
+            const container = document.getElementById('materialsContainer');
+            
+            if (materials.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        📦 Malzeme bulunamadı
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = materials.map(material => `
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg border">
+                    <div class="flex-1">
+                        <h4 class="font-medium text-gray-900">${material.ad}</h4>
+                        <p class="text-sm text-gray-500">Stok: ${material.stok_miktari || 0} birim</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <div class="text-right">
+                            <p class="text-sm text-gray-500">Birim Fiyat</p>
+                            <div class="flex items-center space-x-2">
+                                <input 
+                                    type="number" 
+                                    value="${(parseFloat(material.birim_fiyat) || 0).toFixed(2)}" 
+                                    step="0.01"
+                                    class="material-input w-24 text-right"
+                                    onchange="updateMaterialPrice(${material.malzeme_id}, this.value)"
+                                >
+                                <span class="text-sm text-gray-500">₺</span>
+                            </div>
+                        </div>
+                        <button 
+                            onclick="updateMaterialPrice(${material.malzeme_id}, this.previousElementSibling.querySelector('input').value)"
+                            class="px-3 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors text-sm"
+                        >
+                            💾
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Ürün maliyetlerini yükle
+        async function loadCosts() {
+            try {
+                const response = await fetch('/api/reports/costs', {
+                    credentials: 'include'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                
+                const data = await response.json();
+                allCosts = data.costs || [];
+                displayCosts(allCosts);
+                updateStats();
+                
+            } catch (error) {
+                console.error('❌ Maliyetler yüklenirken hata:', error);
+                document.getElementById('costsContainer').innerHTML = `
+                    <div class="text-center py-8 text-red-500">
+                        ❌ Maliyetler yüklenemedi: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Ürün maliyetlerini görüntüle
+        function displayCosts(costs) {
+            const container = document.getElementById('costsContainer');
+            
+            if (costs.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        🍰 Maliyet bilgisi bulunamadı
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = costs.map(cost => `
+                <div class="cost-card bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg p-4 border">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h4 class="font-semibold text-gray-900">${cost.urun_adi}</h4>
+                            <p class="text-sm text-gray-500">${cost.boyut_adi} • ${cost.kategori || 'Genel'}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-green-600">${cost.toplam_maliyet.toFixed(2)} ₺</p>
+                            <p class="text-sm text-gray-500">Satış: ${cost.satis_fiyati && !isNaN(cost.satis_fiyati) ? parseFloat(cost.satis_fiyati).toFixed(2) + ' ₺' : 'Belirtilmemiş'}</p>
+                        </div>
+                    </div>
+                    
+                    ${cost.malzemeler && cost.malzemeler.length > 0 ? `
+                        <div class="border-t pt-3">
+                            <p class="text-sm font-medium text-gray-700 mb-2">📋 Malzemeler:</p>
+                            <div class="grid grid-cols-1 gap-1">
+                                ${cost.malzemeler.map(malzeme => `
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-gray-600">${malzeme.ad}</span>
+                                        <span class="text-gray-800">${malzeme.miktar}g × ${(parseFloat(malzeme.birim_fiyat) || 0).toFixed(2)}₺ = ${(parseFloat(malzeme.maliyet) || 0).toFixed(2)}₺</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Malzeme fiyatını güncelle
+        async function updateMaterialPrice(materialId, newPrice) {
+            try {
+                const response = await fetch('/api/materials/update', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        malzeme_id: materialId,
+                        yeni_stok: allMaterials.find(m => m.malzeme_id == materialId)?.stok_miktari || 0,
+                        birim_fiyat: parseFloat(newPrice)
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Başarı mesajı göster
+                    showMessage('✅ Malzeme fiyatı güncellendi', 'success');
+                    
+                    // Malzemeleri ve maliyetleri yeniden yükle
+                    setTimeout(() => {
+                        loadMaterials();
+                        loadCosts();
+                    }, 500);
+                } else {
+                    throw new Error(data.message || 'Güncelleme başarısız');
+                }
+
+            } catch (error) {
+                console.error('❌ Fiyat güncellenirken hata:', error);
+                showMessage('❌ Fiyat güncellenemedi: ' + error.message, 'error');
+            }
+        }
+
+        // Filtreleme fonksiyonları
+        function filterMaterials() {
+            const searchTerm = document.getElementById('materialSearch').value.toLowerCase();
+            const filtered = allMaterials.filter(material => 
+                material.ad.toLowerCase().includes(searchTerm)
+            );
+            displayMaterials(filtered);
+        }
+
+        function filterProducts() {
+            const searchTerm = document.getElementById('productSearch').value.toLowerCase();
+            const filtered = allCosts.filter(cost => 
+                cost.urun_adi.toLowerCase().includes(searchTerm) ||
+                (cost.boyut_adi && cost.boyut_adi.toLowerCase().includes(searchTerm))
+            );
+            displayCosts(filtered);
+        }
+
+        // Yenileme fonksiyonları
+        function refreshMaterials() {
+            document.getElementById('materialsContainer').innerHTML = `
+                <div class="text-center py-8 text-gray-500">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-4"></div>
+                    Malzemeler yenileniyor...
+                </div>
+            `;
+            loadMaterials();
+        }
+
+        function refreshCosts() {
+            document.getElementById('costsContainer').innerHTML = `
+                <div class="text-center py-8 text-gray-500">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-green-500 mx-auto mb-4"></div>
+                    Maliyetler yeniden hesaplanıyor...
+                </div>
+            `;
+            loadCosts();
+        }
+
+        // İstatistikleri güncelle
+        function updateStats() {
+            document.getElementById('totalMaterials').textContent = allMaterials.length;
+            document.getElementById('totalProducts').textContent = allCosts.length;
+            
+            if (allCosts.length > 0) {
+                const avgCost = allCosts.reduce((sum, cost) => sum + cost.toplam_maliyet, 0) / allCosts.length;
+                const maxCost = Math.max(...allCosts.map(cost => cost.toplam_maliyet));
+                
+                document.getElementById('avgCost').textContent = avgCost.toFixed(2) + ' ₺';
+                document.getElementById('maxCost').textContent = maxCost.toFixed(2) + ' ₺';
+            }
+        }
+
+        // Mesaj gösterme fonksiyonu
+        function showMessage(message, type = 'info') {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `fixed top-4 right-4 px-6 py-3 rounded-lg text-white z-50 ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+            }`;
+            messageDiv.textContent = message;
+            
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        // Admin çıkış fonksiyonu
+        function adminLogout() {
+            if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+                fetch('/logout', { method: 'POST', credentials: 'include' })
+                    .then(() => {
+                        window.location.href = '/giris.html';
+                    })
+                    .catch(error => {
+                        console.error('Çıkış hatası:', error);
+                        window.location.href = '/giris.html';
+                    });
+            }
+        }
+    </script>
+</body>
+</html>

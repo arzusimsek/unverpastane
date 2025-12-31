@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetim Paneli - Anasayfa | Ünver Pasta&Kafe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        :root {
+            --background: #ffffff;
+            --foreground: oklch(0.145 0 0);
+            --card: #ffffff;
+            --primary: #030213;
+            --primary-foreground: #ffffff;
+            --secondary: oklch(0.95 0.0058 264.53);
+            --secondary-foreground: #030213;
+            --muted: #ececf0;
+            --muted-foreground: #717182;
+            --accent: #e9ebef;
+            --accent-foreground: #030213;
+            --destructive: #d4183d;
+            --destructive-foreground: #ffffff;
+            --border: rgba(0, 0, 0, 0.1);
+            --input-background: #f3f3f5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--foreground);
+        }
+
+        .calendar-day {
+            min-height: 100px;
+            border: 1px solid #e5e7eb;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .calendar-day:hover {
+            background-color: #f9fafb;
+        }
+
+        .calendar-day.has-orders {
+            background-color: #fef3f2;
+            border-color: #D32474;
+        }
+
+        .calendar-day.has-orders:hover {
+            background-color: #fee2e2;
+        }
+
+        .calendar-day.today {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+        }
+
+        .order-badge {
+            display: inline-block;
+            background: #D32474;
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-top: 4px;
+        }
+
+        /* Tooltip Styles */
+        .order-tooltip {
+            position: absolute;
+            background: white;
+            border: 2px solid #D32474;
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            min-width: 250px;
+            max-width: 350px;
+            display: none;
+            pointer-events: none;
+        }
+
+        .order-tooltip.show {
+            display: block;
+        }
+
+        .tooltip-order-item {
+            padding: 8px;
+            margin: 4px 0;
+            background: #fef3f2;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        background: 'var(--background)',
+                        foreground: 'var(--foreground)',
+                        card: 'var(--card)',
+                        primary: {
+                            DEFAULT: 'var(--primary)',
+                            foreground: 'var(--primary-foreground)'
+                        },
+                        secondary: {
+                            DEFAULT: 'var(--secondary)',
+                            foreground: 'var(--secondary-foreground)'
+                        },
+                        muted: {
+                            DEFAULT: 'var(--muted)',
+                            foreground: 'var(--muted-foreground)'
+                        },
+                        accent: {
+                            DEFAULT: 'var(--accent)',
+                            foreground: 'var(--accent-foreground)'
+                        },
+                        destructive: {
+                            DEFAULT: 'var(--destructive)',
+                            foreground: 'var(--destructive-foreground)'
+                        },
+                        border: 'var(--border)'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-background">
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="admin-anasayfa.html">
+                <img src="/logo.jpeg" alt="Ünver Pasta&Kafe Admin" class="logo-image"
+                    style="height: 60px; width: auto;">
+            </a>
+        </div>
+        <div class="nav-right">
+            <a href="admin-anasayfa.html" class="nav-link admin-nav-active">Ana Sayfa</a>
+            <a href="admin-siparisler.html" class="nav-link">Siparişler</a>
+            <a href="admin-stok.html" class="nav-link">Stok</a>
+            <a href="admin-kafe-satislari.html" class="nav-link">Kafe Satışları</a>
+            <a href="admin-maliyetler.html" class="nav-link">Maliyetler</a>
+
+            <a href="admin-raporlar.html" class="nav-link">Raporlar</a>
+            <button onclick="adminLogout()" class="logout-btn-admin">Çıkış Yap</button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold text-foreground">Sipariş Takvimi</h1>
+            <p class="mt-1 text-sm text-muted-foreground">Teslim tarihlerine göre sipariş yoğunluğunu görüntüleyin</p>
+        </div>
+
+        <!-- CALENDAR HEADER -->
+        <div class="bg-white rounded-xl shadow border border-border p-6 mb-6">
+            <div class="flex items-center justify-between mb-6">
+                <button onclick="previousMonth()"
+                    class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium">
+                    ← Önceki Ay
+                </button>
+                <h2 id="currentMonth" class="text-xl font-bold"></h2>
+                <button onclick="nextMonth()"
+                    class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm font-medium">
+                    Sonraki Ay →
+                </button>
+            </div>
+
+            <!-- CALENDAR GRID -->
+            <div class="grid grid-cols-7 gap-2">
+                <!-- Day headers -->
+                <div class="text-center font-semibold text-sm text-gray-600 py-2">Pzt</div>
+                <div class="text-center font-semibold text-sm text-gray-600 py-2">Sal</div>
+                <div class="text-center font-semibold text-sm text-gray-600 py-2">Çar</div>
+                <div class="text-center font-semibold text-sm text-gray-600 py-2">Per</div>
+                <div class="text-center font-semibold text-sm text-gray-600 py-2">Cum</div>
+                <div class="text-center font-semibold text-sm text-gray-600 py-2">Cmt</div>
+                <div class="text-center font-semibold text-sm text-gray-600 py-2">Paz</div>
+
+                <!-- Calendar days will be inserted here -->
+                <div id="calendarDays" class="col-span-7 grid grid-cols-7 gap-2"></div>
+            </div>
+        </div>
+
+        <!-- SELECTED DAY ORDERS -->
+        <div id="selectedDayOrders" class="hidden bg-white rounded-xl shadow border border-border p-6">
+            <h3 id="selectedDayTitle" class="text-lg font-bold mb-4"></h3>
+            <div id="ordersList"></div>
+        </div>
+    </div>
+
+    <!-- TOOLTIP FOR HOVER -->
+    <div id="orderTooltip" class="order-tooltip">
+        <div id="tooltipContent"></div>
+    </div>
+
+    <script src="/api.js"></script>
+    <script>
+        let currentDate = new Date();
+        let ordersByDate = {};
+
+        // Takvimi render et
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            // Ay başlığını güncelle
+            const monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+                'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+            document.getElementById('currentMonth').textContent = `${monthNames[month]} ${year}`;
+
+            // Ayın ilk ve son günü
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+
+            // İlk günün haftanın hangi günü olduğunu bul (0=Pazar, 1=Pazartesi, ...)
+            let startDay = firstDay.getDay();
+            startDay = startDay === 0 ? 6 : startDay - 1; // Pazartesi'den başlasın
+
+            const daysInMonth = lastDay.getDate();
+            const calendarDays = document.getElementById('calendarDays');
+            calendarDays.innerHTML = '';
+
+            // Önceki ayın son günlerini ekle (boş)
+            for (let i = 0; i < startDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'calendar-day bg-gray-50';
+                calendarDays.appendChild(emptyDay);
+            }
+
+            // Ayın günlerini ekle
+            const today = new Date();
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayDiv = document.createElement('div');
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+                dayDiv.className = 'calendar-day';
+
+                // Bugün mü?
+                if (year === today.getFullYear() && month === today.getMonth() && day === today.getDate()) {
+                    dayDiv.classList.add('today');
+                }
+
+                // Bu tarihte sipariş var mı?
+                const orderCount = ordersByDate[dateStr] || 0;
+                if (orderCount > 0) {
+                    dayDiv.classList.add('has-orders');
+                }
+
+                dayDiv.innerHTML = `
+                    <div class="font-semibold text-gray-700">${day}</div>
+                    ${orderCount > 0 ? `<span class="order-badge">${orderCount} sipariş</span>` : ''}
+                `;
+
+                dayDiv.onclick = () => showOrdersForDate(dateStr);
+
+                // Hover event'leri ekle
+                if (orderCount > 0) {
+                    dayDiv.onmouseenter = (e) => showTooltip(e, dateStr);
+                    dayDiv.onmouseleave = hideTooltip;
+                    dayDiv.onmousemove = (e) => moveTooltip(e);
+                }
+
+                calendarDays.appendChild(dayDiv);
+            }
+        }
+
+        // Tooltip göster
+        let allOrdersData = [];
+
+        async function showTooltip(event, dateStr) {
+            const tooltip = document.getElementById('orderTooltip');
+            const tooltipContent = document.getElementById('tooltipContent');
+
+            // Bu tarihteki siparişleri filtrele
+            const ordersForDate = allOrdersData.filter(order => {
+                const deliveryDate = order.teslim_tarihi;
+                if (deliveryDate) {
+                    let orderDateStr;
+                    if (deliveryDate.includes('T')) {
+                        const date = new Date(deliveryDate);
+                        orderDateStr = date.getFullYear() + '-' +
+                            String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                            String(date.getDate()).padStart(2, '0');
+                    } else {
+                        orderDateStr = deliveryDate.split(' ')[0];
+                    }
+                    return orderDateStr === dateStr;
+                }
+                return false;
+            });
+
+            if (ordersForDate.length > 0) {
+                const [year, month, day] = dateStr.split('-');
+                tooltipContent.innerHTML = `
+                    <div class="font-bold text-sm mb-2 text-gray-900">${day}.${month}.${year}</div>
+                    <div class="text-xs text-gray-600 mb-2">${ordersForDate.length} Sipariş Teslim Edilecek</div>
+                    <div class="space-y-1">
+                        ${ordersForDate.slice(0, 5).map(order => `
+                            <div class="tooltip-order-item">
+                                <div class="font-medium text-gray-900">#${String(order.siparis_id).padStart(3, '0')} - ${order.musteri_adi || 'Bilinmeyen'}</div>
+                                <div class="text-xs text-gray-600">${parseFloat(order.toplam_tutar).toFixed(2)} ₺</div>
+                            </div>
+                        `).join('')}
+                        ${ordersForDate.length > 5 ? `<div class="text-xs text-gray-500 text-center mt-2">+${ordersForDate.length - 5} sipariş daha...</div>` : ''}
+                    </div>
+                `;
+
+                tooltip.classList.add('show');
+                moveTooltip(event);
+            }
+        }
+
+        function hideTooltip() {
+            const tooltip = document.getElementById('orderTooltip');
+            tooltip.classList.remove('show');
+        }
+
+        function moveTooltip(event) {
+            const tooltip = document.getElementById('orderTooltip');
+            const offset = 15;
+            tooltip.style.left = (event.pageX + offset) + 'px';
+            tooltip.style.top = (event.pageY + offset) + 'px';
+        }
+
+        // Önceki ay
+        function previousMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        }
+
+        // Sonraki ay
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        }
+
+        // Siparişleri yükle
+        async function loadOrders() {
+            try {
+                console.log('📅 Takvim için siparişler yükleniyor...');
+                const response = await fetch('/api/orders/all', {
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Siparişler yüklenemedi');
+                }
+
+                const data = await response.json();
+                console.log('📦 API yanıtı:', data);
+
+                if (data.success && data.orders) {
+                    // Tüm sipariş verisini sakla (tooltip için)
+                    allOrdersData = data.orders;
+
+                    // Siparişleri TESLİM TARİHİNE göre grupla
+                    ordersByDate = {};
+                    data.orders.forEach(order => {
+                        const deliveryDate = order.teslim_tarihi;
+                        if (deliveryDate) {
+                            // Tarih string'ini doğru şekilde parse et (timezone farkını önlemek için)
+                            let dateStr;
+                            if (deliveryDate.includes('T')) {
+                                // ISO format: 2024-01-15T00:00:00.000Z
+                                const date = new Date(deliveryDate);
+                                // Yerel timezone'a çevir
+                                dateStr = date.getFullYear() + '-' +
+                                    String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                                    String(date.getDate()).padStart(2, '0');
+                            } else {
+                                // Sadece tarih: 2024-01-15
+                                dateStr = deliveryDate.split(' ')[0];
+                            }
+                            console.log(`  ✅ Sipariş #${order.siparis_id} - Teslim tarihi: ${dateStr}`);
+                            ordersByDate[dateStr] = (ordersByDate[dateStr] || 0) + 1;
+                        } else {
+                            console.log(`  ⚠️ Sipariş #${order.siparis_id} - Teslim tarihi yok`);
+                        }
+                    });
+
+                    console.log('📊 Tarihe göre sipariş sayıları:', ordersByDate);
+                    renderCalendar();
+                }
+            } catch (error) {
+                console.error('❌ Siparişler yüklenirken hata:', error);
+            }
+        }
+
+        // Belirli bir tarihteki siparişleri göster (TESLİM TARİHİNE GÖRE)
+        async function showOrdersForDate(dateStr) {
+            try {
+                console.log(`🔍 ${dateStr} tarihindeki siparişler gösteriliyor...`);
+                const response = await fetch('/api/orders/all', {
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Siparişler yüklenemedi');
+                }
+
+                const data = await response.json();
+
+                if (data.success && data.orders) {
+                    // TESLİM TARİHİ bu güne eşit olan siparişleri filtrele
+                    const ordersForDate = data.orders.filter(order => {
+                        const deliveryDate = order.teslim_tarihi;
+                        if (deliveryDate) {
+                            // Backend'den gelen tarihi doğru parse et (timezone farkını önlemek için)
+                            let orderDateStr;
+                            if (deliveryDate.includes('T')) {
+                                const date = new Date(deliveryDate);
+                                orderDateStr = date.getFullYear() + '-' +
+                                    String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                                    String(date.getDate()).padStart(2, '0');
+                            } else {
+                                orderDateStr = deliveryDate.split(' ')[0];
+                            }
+                            return orderDateStr === dateStr;
+                        }
+                        return false;
+                    });
+
+                    console.log(`  ✅ ${ordersForDate.length} sipariş bulundu`);
+
+                    const selectedDayDiv = document.getElementById('selectedDayOrders');
+                    const titleDiv = document.getElementById('selectedDayTitle');
+                    const ordersListDiv = document.getElementById('ordersList');
+
+                    if (ordersForDate.length > 0) {
+                        const [year, month, day] = dateStr.split('-');
+                        titleDiv.textContent = `${day}.${month}.${year} - Teslim Edilecek ${ordersForDate.length} Sipariş`;
+
+                        ordersListDiv.innerHTML = ordersForDate.map(order => {
+                            // Sipariş tarihini formatla
+                            let siparisDate = '-';
+                            if (order.siparis_tarihi || order.tarih) {
+                                const date = new Date(order.siparis_tarihi || order.tarih);
+                                if (!isNaN(date.getTime())) {
+                                    siparisDate = date.toLocaleDateString('tr-TR');
+                                }
+                            }
+
+                            return `
+                            <div class="border border-gray-200 rounded-lg p-4 mb-3 hover:shadow-md transition-shadow">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <h4 class="font-semibold text-gray-900">Sipariş #${String(order.siparis_id).padStart(3, '0')}</h4>
+                                        <p class="text-sm text-gray-600">${order.musteri_adi || 'Bilinmeyen Müşteri'}</p>
+                                        <p class="text-xs text-gray-500 mt-1">Sipariş Tarihi: ${siparisDate}</p>
+                                    </div>
+                                    <span class="px-3 py-1 rounded-full text-xs font-medium ${order.durum === 'Yeni Siparis' || order.durum === 'Beklemede' || order.durum === '' ? 'bg-green-100 text-green-800' :
+                                    order.durum === 'Hazirlaniyor' || order.durum === 'Onaylandi' ? 'bg-blue-100 text-blue-800' :
+                                        order.durum === 'Teslim Edildi' ? 'bg-green-100 text-green-800' :
+                                            order.durum === 'Iptal' || order.durum === 'Reddedildi' ? 'bg-red-100 text-red-800' :
+                                                'bg-gray-100 text-gray-800'
+                                }">
+                                        ${order.durum || 'Beklemede'}
+                                    </span>
+                                </div>
+                                <div class="text-sm text-gray-600 space-y-1">
+                                    <p class="font-medium">Toplam: ${parseFloat(order.toplam_tutar).toFixed(2)} ₺</p>
+                                    <p class="text-xs">Ürünler: ${order.urunler?.map(u => u.urun_adi).join(', ') || 'Bilgi yok'}</p>
+                                    ${order.telefon ? `<p class="text-xs">📞 ${order.telefon}</p>` : ''}
+                                </div>
+                                <div class="mt-3 pt-3 border-t border-gray-200">
+                                    <button onclick="showAdminOrderDetails(${order.siparis_id})" class="w-full px-3 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 text-sm font-medium transition-colors">
+                                        📋 Sipariş Detaylarını Gör
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        }).join('');
+
+                        selectedDayDiv.classList.remove('hidden');
+                    } else {
+                        titleDiv.textContent = `${dateStr} - Sipariş Yok`;
+                        ordersListDiv.innerHTML = '<p class="text-gray-500 text-center py-4">Bu tarihte teslim edilecek sipariş bulunmuyor.</p>';
+                        selectedDayDiv.classList.remove('hidden');
+                    }
+                }
+            } catch (error) {
+                console.error('❌ Siparişler yüklenirken hata:', error);
+                alert('Siparişler yüklenirken bir hata oluştu.');
+            }
+        }
+
+        // Admin sipariş detaylarını göster
+        async function showAdminOrderDetails(siparisId) {
+            try {
+                console.log(`🔍 Sipariş detayları isteniyor: ID=${siparisId}`);
+
+                // Backend'den sipariş detaylarını çek
+                const response = await fetch('/api/orders/all', {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                console.log(`📡 API Response Status: ${response.status}`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                console.log(`📦 API Response Success: ${data.success}, Orders Count: ${data.orders?.length}`);
+
+                if (!data.success || !data.orders) {
+                    throw new Error('Sipariş verileri alınamadı');
+                }
+
+                // İlgili siparişi bul
+                const order = data.orders.find(o => o.siparis_id == siparisId);
+                console.log(`🔍 Aranan sipariş ID: ${siparisId}, Bulunan: ${order ? 'Evet' : 'Hayır'}`);
+
+                if (!order) {
+                    console.error(`❌ Sipariş bulunamadı! Aranan ID: ${siparisId}`);
+                    console.log('📋 Mevcut sipariş ID\'leri:', data.orders.map(o => o.siparis_id).slice(0, 10));
+                    alert('Sipariş bulunamadı');
+                    return;
+                }
+
+                // Modal başlığını güncelle
+                document.getElementById('adminModalOrderTitle').textContent = `Sipariş Detayları #${String(order.siparis_id).padStart(3, '0')}`;
+
+                // Sipariş tarihini formatla
+                let siparisDate = '-';
+                if (order.siparis_tarihi || order.tarih) {
+                    const date = new Date(order.siparis_tarihi || order.tarih);
+                    if (!isNaN(date.getTime())) {
+                        siparisDate = date.toLocaleDateString('tr-TR', {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric'
+                        });
+                    }
+                }
+
+                // Teslim tarihini formatla
+                let teslimDate = '-';
+                if (order.teslim_tarihi) {
+                    const date = new Date(order.teslim_tarihi);
+                    if (!isNaN(date.getTime())) {
+                        teslimDate = date.toLocaleDateString('tr-TR', {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric'
+                        });
+                    }
+                }
+
+                // Modal içeriğini oluştur
+                const items = order.urunler || [];
+
+                // Debug: Ürün bilgilerini konsola yazdır
+                console.log('🔍 Modal için ürün bilgileri:', items);
+                items.forEach((item, index) => {
+                    console.log(`   Ürün ${index + 1}:`, {
+                        urun_adi: item.urun_adi,
+                        krema: item.krema,
+                        krema_adi: item.krema_adi,
+                        meyve1: item.meyve1,
+                        meyve1_adi: item.meyve1_adi,
+                        meyve2: item.meyve2,
+                        meyve2_adi: item.meyve2_adi
+                    });
+                });
+
+                document.getElementById('adminModalOrderBody').innerHTML = `
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Sol Kolon: Sipariş Bilgileri -->
+                        <div class="space-y-6">
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-gray-900 mb-3">📋 Sipariş Bilgileri</h4>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Sipariş No:</span>
+                                        <span class="font-medium">#${String(order.siparis_id).padStart(3, '0')}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Sipariş Tarihi:</span>
+                                        <span class="font-medium">${siparisDate}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Teslim Tarihi:</span>
+                                        <span class="font-medium">${teslimDate}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Durum:</span>
+                                        <span class="px-2 py-1 rounded-full text-xs font-medium ${order.durum === 'Yeni Siparis' || order.durum === 'Beklemede' || order.durum === '' ? 'bg-green-100 text-green-800' :
+                        order.durum === 'Hazirlaniyor' || order.durum === 'Onaylandi' ? 'bg-blue-100 text-blue-800' :
+                            order.durum === 'Teslim Edildi' ? 'bg-green-100 text-green-800' :
+                                order.durum === 'Iptal' || order.durum === 'Reddedildi' ? 'bg-red-100 text-red-800' :
+                                    'bg-gray-100 text-gray-800'
+                    }">
+                                            ${order.durum || 'Beklemede'}
+                                        </span>
+                                    </div>
+                                    <div class="flex justify-between font-semibold text-base pt-2 border-t">
+                                        <span>Toplam Tutar:</span>
+                                        <span class="text-green-600">${parseFloat(order.toplam_tutar).toFixed(2)} ₺</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-blue-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-gray-900 mb-3">👤 Müşteri Bilgileri</h4>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Ad Soyad:</span>
+                                        <span class="font-medium">${order.musteri_adi || 'Bilinmiyor'}</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Telefon:</span>
+                                        <span class="font-medium">${order.telefon || 'Bilinmiyor'}</span>
+                                    </div>
+                                    ${order.teslimat_adresi ? `
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">📍 Teslimat Adresi:</span>
+                                        <span class="font-medium text-right max-w-xs">${order.teslimat_adresi}</span>
+                                    </div>
+                                    ` : ''}
+                                    ${(order.adres && order.adres !== order.teslimat_adresi) ? `
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">🏠 Müşteri Adresi:</span>
+                                        <span class="font-medium text-right max-w-xs">${order.adres}</span>
+                                    </div>
+                                    ` : ''}
+                                    ${(!order.teslimat_adresi && !order.adres) ? `
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Adres:</span>
+                                        <span class="font-medium text-gray-400">Belirtilmemiş</span>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            ${(order.aciklama || order.notlar) ? `
+                            <div class="bg-yellow-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-gray-900 mb-3">📝 Sipariş Notu</h4>
+                                <p class="text-sm text-gray-700">${order.aciklama || order.notlar}</p>
+                            </div>
+                            ` : ''}
+
+                            ${order.ozel_yazi ? `
+                            <div class="bg-pink-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-gray-900 mb-3">🎂 Pasta Üzeri Yazı</h4>
+                                <p class="text-lg text-pink-600 font-medium italic">"${order.ozel_yazi}"</p>
+                            </div>
+                            ` : ''}
+
+                            ${(order.odeme_yontemi || order.kart_son4) ? `
+                            <div class="bg-indigo-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-gray-900 mb-3">💳 Ödeme Bilgileri</h4>
+                                <div class="space-y-2 text-sm">
+                                    ${order.odeme_yontemi ? `
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Ödeme Yöntemi:</span>
+                                        <span class="font-medium">${order.odeme_yontemi}</span>
+                                    </div>
+                                    ` : ''}
+                                    ${order.kart_son4 ? `
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Kart Son 4 Hanesi:</span>
+                                        <span class="font-medium">****${order.kart_son4}</span>
+                                    </div>
+                                    ` : ''}
+                                    ${order.islem_no ? `
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">İşlem No:</span>
+                                        <span class="font-medium">${order.islem_no}</span>
+                                    </div>
+                                    ` : ''}
+                                    ${order.odeme_durumu ? `
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Ödeme Durumu:</span>
+                                        <span class="px-2 py-1 rounded-full text-xs font-medium ${order.odeme_durumu === 'Onaylandi' ? 'bg-green-100 text-green-800' :
+                                order.odeme_durumu === 'Beklemede' ? 'bg-yellow-100 text-yellow-800' :
+                                    'bg-red-100 text-red-800'
+                            }">
+                                            ${order.odeme_durumu}
+                                        </span>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Sağ Kolon: Ürün Detayları -->
+                        <div>
+                            <div class="bg-green-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-gray-900 mb-4">🎂 Ürün Detayları</h4>
+                                <div class="space-y-4">
+                                    ${items.map(item => `
+                                        <div class="bg-white rounded-lg p-4 border border-green-200">
+                                            <div class="flex items-start space-x-4">
+                                                <img src="${item.urun_gorsel || item.image_url || 'https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=200'}" 
+                                                     alt="${item.urun_adi}" 
+                                                     class="w-16 h-16 rounded-lg object-cover"
+                                                     onerror="this.src='https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=200'">
+                                                <div class="flex-1">
+                                                    <h5 class="font-semibold text-gray-900 mb-2">${item.urun_adi}</h5>
+                                                    <div class="space-y-1 text-sm text-gray-600">
+                                                        ${item.boyut ? `<p><span class="font-medium">📏 Boyut:</span> ${item.boyut}</p>` : ''}
+                                                        ${item.miktar_gram ? `<p><span class="font-medium">⚖️ Miktar:</span> ${item.miktar_gram}g</p>` : ''}
+                                                        <p><span class="font-medium">📦 Adet:</span> ${item.adet || 1}</p>
+                                                        ${item.krema_adi || item.krema ? `<p><span class="font-medium">🍰 Krema:</span> ${item.krema_adi || item.krema}</p>` : ''}
+                                                        ${(item.meyve1_adi || item.meyve1) ? `<p><span class="font-medium">🍓 Meyve:</span> ${item.meyve1_adi || item.meyve1}${(item.meyve2_adi || item.meyve2) ? `, ${item.meyve2_adi || item.meyve2}` : ''}</p>` : ''}
+                                                        ${item.ozel_istek ? `<p><span class="font-medium">✨ Özel İstek:</span> ${item.ozel_istek}</p>` : ''}
+                                                        <p class="font-semibold text-green-600"><span class="font-medium text-gray-600">💰 Fiyat:</span> ${parseFloat(item.birim_fiyat || 0).toFixed(2)} ₺</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            
+                            ${order.image_url ? `
+                            <div class="bg-purple-50 rounded-lg p-4 mt-4">
+                                <h4 class="font-semibold text-gray-900 mb-3">📷 Özel Tasarım Görseli</h4>
+                                <div class="text-center">
+                                    <img src="${order.image_url}" 
+                                         alt="Özel tasarım" 
+                                         class="max-w-full h-auto rounded-lg border border-purple-200 shadow-sm"
+                                         style="max-height: 300px;">
+                                    <p class="text-xs text-gray-500 mt-2">Müşteri tarafından yüklenen özel tasarım görseli</p>
+                                </div>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+
+                // Modal'ı göster
+                const modal = document.getElementById('adminOrderModal');
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; // Body scroll'u kapat
+
+                // Animasyon için kısa gecikme
+                setTimeout(() => {
+                    modal.style.opacity = '1';
+                    modal.style.visibility = 'visible';
+                }, 10);
+
+            } catch (error) {
+                console.error('❌ Sipariş detayları yüklenirken hata:', error);
+                alert('Sipariş detayları yüklenirken bir hata oluştu: ' + error.message);
+            }
+        }
+
+        // Admin modal'ını kapat
+        function closeAdminOrderModal() {
+            const modal = document.getElementById('adminOrderModal');
+            modal.style.opacity = '0';
+            modal.style.visibility = 'hidden';
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto'; // Body scroll'u geri aç
+            }, 300);
+        }
+
+        // Modal dışına tıklayınca kapat
+        document.getElementById('adminOrderModal')?.addEventListener('click', function (e) {
+            if (e.target === this) {
+                closeAdminOrderModal();
+            }
+        });
+
+        // ESC tuşu ile kapat
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeAdminOrderModal();
+            }
+        });
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', () => {
+            loadOrders();
+        });
+    </script>
+    <!-- ORDER DETAILS MODAL -->
+    <div id="adminOrderModal"
+        class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div
+            class="bg-white rounded-2xl max-w-5xl w-full max-h-[85vh] overflow-hidden border border-gray-200 shadow-2xl">
+            <!-- Header - Sabit -->
+            <div class="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center rounded-t-2xl">
+                <h3 id="adminModalOrderTitle" class="text-xl font-semibold text-gray-900">Sipariş Detayları</h3>
+                <button onclick="closeAdminOrderModal()"
+                    class="w-8 h-8 flex items-center justify-center bg-red-100 hover:bg-red-200 text-red-600 rounded-full text-xl font-bold transition-colors">
+                    ×
+                </button>
+            </div>
+            <!-- Body - Kaydırılabilir -->
+            <div id="adminModalOrderBody" class="p-6 overflow-y-auto max-h-[calc(85vh-80px)]">
+                <!-- İçerik JavaScript ile doldurulacak -->
+            </div>
+        </div>
+    </div>
+
+    <script src="/script.js"></script>
+    <script src="/fix_system.js"></script>
+    <script src="/admin_fix.js"></script>
+</body>
+
+</html>

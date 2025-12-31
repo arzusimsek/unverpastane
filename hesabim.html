@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hesabım | Ünver Pasta&Kafe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="index.html">
+                <img src="/logo.jpeg" alt="Ünver Pasta&Kafe" class="logo-image" style="height: 60px; width: auto;">
+            </a>
+        </div>
+
+        <div class="nav-right">
+            <a href="index.html" class="nav-link">Ana Sayfa</a>
+            <a href="siparislerim.html" class="nav-link" id="siparislerimLink">Siparişlerim</a>
+
+            <a href="giris.html" class="nav-link" id="girisYapLink">Giriş Yap</a>
+            <a href="hesabim.html" class="nav-link nav-active" id="hesabimLink" style="display: none;">Hesabım</a>
+            <a href="javascript:void(0);" class="nav-link" id="cikisYapLink" style="display: none;"
+                onclick="logout()">Çıkış Yap</a>
+
+            <!-- SEPET -->
+            <div class="cart-icon-wrapper">
+                <svg class="cart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#444"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <span class="cart-badge">0</span>
+            </div>
+        </div>
+    </nav>
+
+
+    <!-- MINI SEPET -->
+    <div id="miniCart" class="mini-cart">
+        <div class="mini-cart-content">
+            <p class="empty-mini-cart">Sepetiniz boş</p>
+            <a href="index.html" class="browse-link">Ürünlere göz atın →</a>
+        </div>
+    </div>
+
+
+    <!-- SAYFA İÇERİĞİ -->
+    <div class="page-container">
+
+        <h1 class="hesabim-title">Hesabım</h1>
+        <p class="hesabim-subtitle">Hesap bilgilerinizi görüntüleyin ve düzenleyin.</p>
+
+        <!-- Giriş yapmamış kullanıcı için -->
+        <div id="notLoggedInState" class="empty-cart-state" style="display: none;">
+            <div class="empty-cart-icon">👤</div>
+            <h3>Giriş Yapın</h3>
+            <p>Hesap bilgilerinizi görüntülemek için giriş yapın.</p>
+            <button class="browse-btn" onclick="window.location.href='index.html'">Ana Sayfaya Dön</button>
+        </div>
+
+        <!-- Giriş yapmış kullanıcı için -->
+        <div id="loggedInState">
+            <!-- PROFIL -->
+            <div class="profile-card">
+                <div class="profile-avatar" id="profileAvatar">M</div>
+                <div class="profile-info">
+                    <div class="profile-info-name" id="profileName">Merve Yılmaz</div>
+                    <div class="profile-info-email" id="profileEmail">merve@example.com</div>
+                </div>
+            </div>
+
+            <!-- FORM -->
+            <div class="profile-form-card">
+
+                <div class="form-header">
+                    <h2 class="form-title">Profil Bilgileri</h2>
+                    <button class="edit-btn" onclick="toggleEdit()">Düzenle</button>
+                </div>
+
+                <!-- AD SOYAD -->
+                <label><span class="icon">👤</span> Ad Soyad</label>
+                <input id="adsoyad" class="profile-input" value="Merve Yılmaz" disabled>
+
+                <!-- E POSTA -->
+                <label><span class="icon">✉️</span> E-posta</label>
+                <input id="email" class="profile-input" value="merve@example.com" disabled>
+
+                <!-- TELEFON -->
+                <label><span class="icon">📞</span> Telefon</label>
+                <input id="telefon" class="profile-input" value="0532 123 45 67" disabled>
+
+                <!-- ADRES -->
+                <label><span class="icon">📍</span> Adres</label>
+                <input id="adres" class="profile-input" value="İstanbul, Bahçelievler, Ferit Selimpaşa Cad, 87"
+                    disabled>
+
+                <!-- Kaydet Butonu (düzenleme modunda görünür) -->
+                <button id="saveBtn" class="save-btn" onclick="saveProfile()"
+                    style="display: none; width: 100%; padding: 14px; margin-top: 20px; background: #D32474; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;">
+                    💾 Değişiklikleri Kaydet
+                </button>
+
+            </div>
+
+            <!-- ŞİFRE DEĞİŞTİRME -->
+            <div class="profile-form-card" style="margin-top: 20px;">
+                <div class="form-header">
+                    <h2 class="form-title">🔐 Şifre Değiştir</h2>
+                </div>
+
+                <label><span class="icon">🔒</span> Mevcut Şifre</label>
+                <input id="currentPassword" type="password" class="profile-input" placeholder="Mevcut şifrenizi girin">
+
+                <label><span class="icon">🔑</span> Yeni Şifre</label>
+                <input id="newPassword" type="password" class="profile-input" placeholder="Yeni şifrenizi girin">
+
+                <label><span class="icon">🔑</span> Yeni Şifre (Tekrar)</label>
+                <input id="confirmPassword" type="password" class="profile-input"
+                    placeholder="Yeni şifrenizi tekrar girin">
+
+                <button class="change-password-btn" onclick="changePassword()"
+                    style="width: 100%; padding: 14px; margin-top: 20px; background: #3B82F6; color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;">
+                    🔐 Şifreyi Değiştir
+                </button>
+            </div>
+
+            <!-- İSTATİSTİK -->
+            <div class="stats-wrapper">
+                <h3 class="stats-title">Hesap İstatistikleri</h3>
+
+                <div class="stats-container">
+
+                    <div class="stats-box">
+                        <div class="stats-number" id="totalOrders">0</div>
+                        <div class="stats-label">Toplam Sipariş</div>
+                    </div>
+
+                    <div class="stats-box">
+                        <div class="stats-number" id="totalSpent">0 ₺</div>
+                        <div class="stats-label">Toplam Harcama</div>
+                    </div>
+
+
+
+                </div>
+            </div>
+
+            <!-- FAVORİLER BAĞLANTISI -->
+
+
+            <!-- ÇIKIŞ YAP -->
+            <button class="logout-btn" onclick="logout()" style="
+                width: 100%;
+                padding: 16px;
+                margin-top: 24px;
+                background: white;
+                border: 2px solid #EF4444;
+                border-radius: 10px;
+                color: #EF4444;
+                font-size: 15px;
+                font-weight: 500;
+                cursor: pointer;
+                transition: all 0.2s ease;
+            " onmouseover="this.style.background='#FEF2F2'" onmouseout="this.style.background='white'">
+                Çıkış Yap
+            </button>
+        </div>
+
+    </div>
+
+    <!-- MESAJ KUTUSU -->
+    <div id="message-box" class="message-box"></div>
+
+    <script src="/script.js"></script>
+    <script src="/fix_system.js"></script>
+    <script>
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', () => {
+            checkLoginAndLoadProfile();
+            updateCartBadge();
+            updateMiniCart();
+            updateNavbarAuthStatus(); // Navbar giriş durumunu kontrol et
+        });
+
+        async function checkLoginAndLoadProfile() {
+            const notLoggedInState = document.getElementById('notLoggedInState');
+            const loggedInState = document.getElementById('loggedInState');
+
+            // Backend'den giriş durumunu kontrol et
+            try {
+                const statusResponse = await fetch('/api/auth/status', {
+                    credentials: 'include'
+                });
+
+                const statusData = await statusResponse.json();
+
+                if (!statusData.loggedIn) {
+                    notLoggedInState.style.display = 'flex';
+                    loggedInState.style.display = 'none';
+                    return;
+                }
+
+                // Giriş yapılmış - profil bilgilerini yükle
+                notLoggedInState.style.display = 'none';
+                loggedInState.style.display = 'block';
+
+                await loadProfileData();
+                await updateAccountStats();
+            } catch (error) {
+                console.error('Giriş kontrolü hatası:', error);
+                notLoggedInState.style.display = 'flex';
+                loggedInState.style.display = 'none';
+            }
+        }
+
+        async function loadProfileData() {
+            try {
+                const response = await fetch('/api/auth/profile', {
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Profil bilgileri yüklenemedi');
+                }
+
+                const data = await response.json();
+
+                if (data.success && data.user) {
+                    const user = data.user;
+                    const adSoyad = user.ad_soyad || `${user.ad || ''} ${user.soyad || ''}`.trim() || 'Kullanıcı';
+                    const firstName = user.ad || adSoyad.split(' ')[0] || 'K';
+
+                    document.getElementById('profileName').textContent = adSoyad;
+                    document.getElementById('profileEmail').textContent = user.email || 'E-posta girilmemiş';
+                    document.getElementById('profileAvatar').textContent = firstName.charAt(0).toUpperCase();
+
+                    document.getElementById('adsoyad').value = adSoyad;
+                    document.getElementById('email').value = user.email || '';
+                    document.getElementById('telefon').value = user.telefon || '';
+                    document.getElementById('adres').value = user.adres || '';
+                }
+            } catch (error) {
+                console.error('Profil bilgileri yüklenirken hata:', error);
+            }
+        }
+
+        let isEditing = false;
+
+        function toggleEdit() {
+            isEditing = !isEditing;
+            const inputs = ['adsoyad', 'telefon', 'adres'];
+            const editBtn = document.querySelector('.edit-btn');
+            const saveBtn = document.getElementById('saveBtn');
+
+            inputs.forEach(id => {
+                const input = document.getElementById(id);
+                if (input) {
+                    input.disabled = !isEditing;
+                    input.style.backgroundColor = isEditing ? '#fff' : '#f5f5f5';
+                    input.style.border = isEditing ? '2px solid #D32474' : '1px solid #ddd';
+                }
+            });
+
+            editBtn.textContent = isEditing ? 'İptal' : 'Düzenle';
+            editBtn.style.color = isEditing ? '#EF4444' : '#D32474';
+            saveBtn.style.display = isEditing ? 'block' : 'none';
+        }
+
+        async function saveProfile() {
+            const adSoyad = document.getElementById('adsoyad').value.trim();
+            const telefon = document.getElementById('telefon').value.trim();
+            const adres = document.getElementById('adres').value.trim();
+
+            if (!adSoyad) {
+                showMessage('Ad soyad boş olamaz', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/update-profile', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ adSoyad, telefon, adres })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('Profil başarıyla güncellendi', 'success');
+                    toggleEdit();
+                    await loadProfileData();
+                } else {
+                    showMessage(data.message || 'Güncelleme başarısız', 'error');
+                }
+            } catch (error) {
+                console.error('Profil güncelleme hatası:', error);
+                showMessage('Bir hata oluştu', 'error');
+            }
+        }
+
+        async function changePassword() {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                showMessage('Tüm alanları doldurun', 'error');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                showMessage('Yeni şifre en az 6 karakter olmalı', 'error');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showMessage('Yeni şifreler eşleşmiyor', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/auth/change-password', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ currentPassword, newPassword })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('Şifre başarıyla değiştirildi', 'success');
+                    document.getElementById('currentPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+                } else {
+                    showMessage(data.message || 'Şifre değiştirme başarısız', 'error');
+                }
+            } catch (error) {
+                console.error('Şifre değiştirme hatası:', error);
+                showMessage('Bir hata oluştu', 'error');
+            }
+        }
+
+        async function updateAccountStats() {
+            try {
+                const response = await fetch('/api/orders/my-orders', {
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    throw new Error('Siparişler yüklenemedi');
+                }
+
+                const data = await response.json();
+
+                if (data.success && data.orders) {
+                    const orders = data.orders;
+
+                    // Toplam sipariş
+                    document.getElementById('totalOrders').textContent = orders.length;
+
+                    // Toplam harcama
+                    let totalSpent = 0;
+                    orders.forEach(order => {
+                        totalSpent += parseFloat(order.toplam_tutar) || 0;
+                    });
+                    document.getElementById('totalSpent').textContent = totalSpent.toLocaleString('tr-TR') + ' ₺';
+                } else {
+                    document.getElementById('totalOrders').textContent = '0';
+                    document.getElementById('totalSpent').textContent = '0 ₺';
+                }
+
+
+            } catch (error) {
+                console.error('İstatistikler yüklenirken hata:', error);
+                document.getElementById('totalOrders').textContent = '0';
+                document.getElementById('totalSpent').textContent = '0 ₺';
+            }
+        }
+
+
+    </script>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <span>🎂</span>
+                    <h3>Ünver Pasta Cafe</h3>
+                </div>
+                <p class="footer-desc">1960'tan beri en lezzetli pastaları sizlerle buluşturuyoruz.</p>
+            </div>
+
+            <div class="footer-section">
+                <h4>Hızlı Linkler</h4>
+                <ul class="footer-links">
+                    <li><a href="index.html">Ana Sayfa</a></li>
+                    <li><a href="siparislerim.html">Siparişlerim</a></li>
+                    <li><a href="hesabim.html">Hesabım</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>İletişim</h4>
+                <ul class="footer-contact">
+                    <li>📍 Ferit Selim Paşa Caddesi No: 83 34180 34/İstanbul</li>
+                    <li>📞 +90 212 556 3029</li>
+                    <li>📱 instagram unverpastacafe</li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>Çalışma Saatleri</h4>
+                <ul class="footer-hours">
+                    <li>Hergün</li>
+                    <li>06.00 - 00.00</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2024 Ünver Pasta Cafe. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

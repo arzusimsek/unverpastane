@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sipariş Detayları | Ünver Pasta&Kafe</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="index.html">
+                <div class="text-logo" style="text-align: center; line-height: 1.2;">
+                    <div style="font-size: 10px; color: #D97706; margin-bottom: 2px;">🎂 KURULUŞ 1960</div>
+                    <div style="font-size: 28px; font-weight: bold; color: #D97706; text-transform: lowercase;">ünver
+                    </div>
+                    <div style="font-size: 14px; color: #000; margin-top: -2px;">pasta <span
+                            style="color: #D97706;">V</span> cafe <span style="font-size: 10px;">®</span></div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-right">
+            <a href="index.html" class="nav-link">Ana Sayfa</a>
+            <a href="siparislerim.html" class="nav-link nav-active" id="siparislerimLink">Siparişlerim</a>
+            <a href="giris.html" class="nav-link" id="girisYapLink">Giriş Yap</a>
+            <a href="hesabim.html" class="nav-link" id="hesabimLink" style="display: none;">Hesabım</a>
+            <a href="javascript:void(0);" class="nav-link" id="cikisYapLink" style="display: none;"
+                onclick="logout()">Çıkış Yap</a>
+
+            <div class="cart-icon-wrapper">
+                <svg class="cart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#444"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <span class="cart-badge">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MINI SEPET -->
+    <div id="miniCart" class="mini-cart">
+        <div class="mini-cart-content">
+            <p class="empty-mini-cart">Sepetiniz boş</p>
+            <a href="index.html" class="browse-link">Ürünlere göz atın →</a>
+        </div>
+    </div>
+
+    <!-- SAYFA İÇERİĞİ -->
+    <div class="orders-page-new">
+        <div class="order-detail-page-header">
+            <a href="siparislerim.html" class="back-link" id="backLink">← Siparişlerime Dön</a>
+            <h1 id="orderDetailTitle">Sipariş Detayları</h1>
+            <p>Siparişinizin tüm detaylarını aşağıda görebilirsiniz.</p>
+        </div>
+
+        <div id="orderDetailContent" class="order-detail-content">
+            <!-- İçerik JavaScript ile doldurulacak -->
+        </div>
+    </div>
+
+    <div id="message-box" class="message-box"></div>
+
+    <script src="/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            updateCartBadge();
+            updateMiniCart();
+            updateAccountLink();
+            updateNavbarAuthStatus(); // Navbar giriş durumunu kontrol et
+
+            // Geri dönüş linkini ayarla (admin mi müşteri mi kontrol et)
+            try {
+                const response = await fetch('/api/auth/status', { credentials: 'include' });
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.role === 'admin') {
+                        document.getElementById('backLink').href = 'admin-anasayfa.html';
+                        document.getElementById('backLink').textContent = '← Admin Anasayfaya Dön';
+                    }
+                }
+            } catch (error) {
+                console.error('Rol kontrolü hatası:', error);
+            }
+
+            loadOrderDetails();
+        });
+
+        async function loadOrderDetails() {
+            // URL parametresinden sipariş ID'sini al
+            const urlParams = new URLSearchParams(window.location.search);
+            const orderId = urlParams.get('id');
+
+            if (!orderId) {
+                document.getElementById('orderDetailContent').innerHTML = `
+                    <div class="empty-orders-state">
+                        <div class="empty-icon">❌</div>
+                        <h3>Sipariş bulunamadı</h3>
+                        <p>Geçersiz sipariş ID'si</p>
+                        <a href="siparislerim.html" class="browse-btn">Siparişlerime Dön</a>
+                    </div>
+                `;
+                return;
+            }
+
+            // Backend'den sipariş detaylarını çek
+            let order = null;
+            try {
+                const response = await fetch(`/api/orders/all`, {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success && data.orders) {
+                        // Sipariş ID'sine göre bul
+                        order = data.orders.find(o =>
+                            o.siparis_id == orderId ||
+                            o.id == orderId ||
+                            o.id === `#${orderId}`
+                        );
+                    }
+                }
+            } catch (error) {
+                console.error('Sipariş detayları yüklenirken hata:', error);
+            }
+
+            // Eğer backend'den bulunamazsa localStorage'dan dene (müşteri için)
+            if (!order) {
+                const orders = JSON.parse(localStorage.getItem('orders')) || [];
+                order = orders.find(o => o.id === orderId || o.id === `#${orderId}`);
+            }
+
+            if (!order) {
+                document.getElementById('orderDetailContent').innerHTML = `
+                    <div class="empty-orders-state">
+                        <div class="empty-icon">❌</div>
+                        <h3>Sipariş bulunamadı</h3>
+                        <p>Bu sipariş mevcut değil</p>
+                        <a href="siparislerim.html" class="browse-btn">Siparişlerime Dön</a>
+                    </div>
+                `;
+                return;
+            }
+
+            // Durum metnini Türkçe'ye çevir
+            let statusText = 'Siparişiniz Alındı';
+            if (order.status === 'Onay Bekliyor' || order.status === 'pending' || order.status === 'Siparişiniz Alındı') {
+                statusText = 'Siparişiniz Alındı';
+            } else if (order.status === 'Onaylandı' || order.status === 'approved' || order.status === 'Hazırlanıyor' || order.status === 'preparing') {
+                statusText = 'Hazırlanıyor';
+            } else if (order.status === 'Hazırlandı' || order.status === 'ready') {
+                statusText = 'Hazırlandı';
+            } else if (order.status === 'Teslim Edildi' || order.status === 'delivered' || order.status === 'success') {
+                statusText = 'Teslim Edildi';
+            }
+
+            document.getElementById('orderDetailTitle').textContent = `Sipariş Detayları ${order.id}`;
+
+            const items = order.items || [];
+
+            // Krema isimleri
+            const creamNames = {
+                'vanilya': 'Vanilya Krema',
+                'cikolata': 'Çikolata Krema',
+                'karamel': 'Karamel Krema',
+                'frambuaz': 'Frambuazlı Krema',
+                'cilek': 'Çilekli Krema'
+            };
+
+            // Meyve isimleri
+            const fruitNames = {
+                'strawberry': 'Çilek',
+                'banana': 'Muz',
+                'kiwi': 'Kivi',
+                'raspberry': 'Frambuaz',
+                'mandarin': 'Mandalina',
+                'mixed': 'Karma Meyve',
+                'none': 'Meyve İstemiyorum'
+            };
+
+            document.getElementById('orderDetailContent').innerHTML = `
+                <div class="order-info-section">
+                    <h3>Sipariş Bilgileri</h3>
+                    <div class="order-info-grid">
+                        <div class="order-info-item">
+                            <span class="info-label">Sipariş Tarihi:</span>
+                            <span class="info-value">${order.date}</span>
+                        </div>
+                        <div class="order-info-item">
+                            <span class="info-label">Teslim Tarihi:</span>
+                            <span class="info-value">${order.deliveryDate}</span>
+                        </div>
+                        <div class="order-info-item">
+                            <span class="info-label">Durum:</span>
+                            <span class="info-value">${statusText}</span>
+                        </div>
+                        <div class="order-info-item">
+                            <span class="info-label">Sipariş No:</span>
+                            <span class="info-value">${order.id}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="order-products-section">
+                    <h3>Ürünler</h3>
+                    ${items.map(item => {
+                const productImage = item.customImage || item.image;
+                const size = item.size || '8 Kişilik';
+                const cream = creamNames[item.cream] || 'Vanilya Krema';
+                const fruits = item.fruits || ['none'];
+                const fruitText = fruits.length === 0 || (fruits.length === 1 && fruits[0] === 'none')
+                    ? 'Meyve İstemiyorum'
+                    : fruits.map(f => fruitNames[f] || f).join(', ');
+
+                return `
+                        <div class="order-product-card">
+                            <img src="${productImage}" alt="${item.name}" class="order-product-image" onerror="this.src='https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=200'">
+                            <div class="order-product-info">
+                                <h4>${item.name}</h4>
+                                <p class="order-product-quantity">Adet: 1</p>
+                                <p class="order-product-price">${item.price || (typeof item.total === 'string' ? item.total.replace(' ₺', '') : item.total) || '0'} ₺</p>
+                            </div>
+                        </div>
+                        <div class="order-customization">
+                            <p><strong>Boyut:</strong> ${size}</p>
+                            <p><strong>Krema:</strong> ${cream}</p>
+                            <p><strong>Meyve:</strong> ${fruitText}</p>
+                        </div>
+                        ${item.note ? `
+                        <div class="order-note-section">
+                            <h4>📝 Not</h4>
+                            <p>${item.note}</p>
+                        </div>
+                        ` : ''}
+                        ${item.customImage || item.referenceImage ? `
+                        <div class="order-image-section">
+                            <h4>📷 Referans Görsel</h4>
+                            <img src="${item.customImage || item.referenceImage}" alt="Referans görsel" class="order-reference-image" onerror="this.style.display='none'">
+                        </div>
+                        ` : ''}
+                        `;
+            }).join('')}
+                </div>
+
+                ${order.note ? `
+                <div class="order-note-section">
+                    <h3>📝 Sipariş Notu</h3>
+                    <p>${order.note}</p>
+                </div>
+                ` : ''}
+                ${order.referenceImage ? `
+                <div class="order-image-section">
+                    <h3>📷 Referans Görsel</h3>
+                    <img src="${order.referenceImage}" alt="Referans görsel" class="order-reference-image" onerror="this.style.display='none'">
+                </div>
+                ` : ''}
+                ${order.dekont ? `
+                <div class="order-image-section">
+                    <h3>💳 Dekont</h3>
+                    <img src="${order.dekont}" alt="Dekont" class="order-reference-image" onerror="this.style.display='none'">
+                </div>
+                ` : ''}
+
+                <div class="order-customer-section">
+                    <h3>Müşteri Bilgileri</h3>
+                    <div class="customer-info">
+                        <p><strong>Ad Soyad:</strong> ${order.customer?.name || 'Merve Yılmaz'}</p>
+                        <p><strong>Telefon:</strong> ${order.customer?.phone || '0532 123 45 67'}</p>
+                        <p><strong>Adres:</strong> ${order.customer?.address || 'İstanbul, Bahçelievler, Ferit Selimpaşa Cad, 87'}</p>
+                    </div>
+                </div>
+
+                <div class="order-payment-section">
+                    <h3>Ödeme Bilgileri</h3>
+                    <div class="payment-info">
+                        <p><strong>Ödeme Yöntemi:</strong> Banka Havalesi</p>
+                        <p><strong>Ödeme Durumu:</strong> Onaylandı</p>
+                    </div>
+                </div>
+
+                <div class="order-detail-total">
+                    <span>Toplam Tutar</span>
+                    <span class="total-amount">${order.total}</span>
+                </div>
+            `;
+        }
+    </script>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <span>🎂</span>
+                    <h3>Ünver Pasta&Kafe</h3>
+                </div>
+                <p class="footer-desc">1960'tan beri en lezzetli pastaları sizlerle buluşturuyoruz.</p>
+            </div>
+
+            <div class="footer-section">
+                <h4>Hızlı Linkler</h4>
+                <ul class="footer-links">
+                    <li><a href="index.html">Ana Sayfa</a></li>
+                    <li><a href="siparislerim.html">Siparişlerim</a></li>
+                    <li><a href="hesabim.html">Hesabım</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>İletişim</h4>
+                <ul class="footer-contact">
+                    <li>📍 Ferit Selim Paşa Caddesi No: 83 34180 34/İstanbul</li>
+                    <li>📞 +90 212 556 3029</li>
+                    <li>📱 instagram unverpastacafe</li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>Çalışma Saatleri</h4>
+                <ul class="footer-hours">
+                    <li>Hergün</li>
+                    <li>06.00 - 00.00</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2024 Ünver Pasta&Kafe. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

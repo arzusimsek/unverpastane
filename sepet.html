@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sepetim | Ünver Pasta&Kafe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="index.html">
+                <img src="/logo.jpeg" class="logo" alt="Ünver Pasta&Kafe">
+            </a>
+        </div>
+
+        <div class="nav-right">
+            <a href="index.html" class="nav-link">Ana Sayfa</a>
+            <a href="siparislerim.html" class="nav-link">Siparişlerim</a>
+            <a href="hesabim.html" class="nav-link" id="accountLink">Hesabım</a>
+
+            <div class="cart-icon-wrapper">
+                <svg class="cart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#444"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="8" cy="21" r="1"></circle>
+                    <circle cx="19" cy="21" r="1"></circle>
+                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.72a2 2 0 0 0 2-1.58L23 6H6"></path>
+                </svg>
+                <span class="cart-badge">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MINI SEPET -->
+    <div id="miniCart" class="mini-cart">
+        <div class="mini-cart-content" id="miniCartContent">
+            <p class="empty-mini-cart">Sepetiniz boş</p>
+        </div>
+    </div>
+
+    <!-- SEPET SAYFASI -->
+    <div class="cart-page">
+        <h1 class="cart-page-title">Sepetim</h1>
+        <p class="cart-page-subtitle" id="cartCountText">Sepetinizde 0 ürün bulunuyor.</p>
+
+        <div class="cart-layout">
+            <!-- Sol - Ürünler -->
+            <div class="cart-items-section">
+                <div id="cartItemsList" class="cart-items-list">
+                    <!-- Sepet boşken -->
+                    <div class="empty-cart-state" id="emptyCartState">
+                        <div class="empty-cart-icon">🛒</div>
+                        <h3>Sepetiniz boş</h3>
+                        <p>Lezzetli pastalarımıza göz atmak ister misiniz?</p>
+                        <a href="index.html" class="browse-btn">Ürünlere Göz At</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ - Özet -->
+            <div class="cart-summary-section" id="cartSummarySection" style="display: none;">
+                <div class="cart-summary-card">
+                    <h3 class="summary-title">Sipariş Özeti</h3>
+
+                    <div class="summary-row total">
+                        <span>Toplam</span>
+                        <span id="totalAmount">0 ₺</span>
+                    </div>
+
+                    <button class="checkout-btn" onclick="proceedToCheckout()">
+                        Siparişi Tamamla
+                    </button>
+
+                    <p class="secure-note">🔒 Güvenli ödeme ile alışverişinizi tamamlayın</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mesaj Kutusu -->
+    <div id="message-box" class="message-box"></div>
+
+    <script src="script.js"></script>
+    <script>
+        // Sepet sayfası yüklendiğinde
+        document.addEventListener('DOMContentLoaded', async () => {
+            renderCartPage();
+            updateMiniCart();
+            updateCartBadge();
+            updateAccountLink();
+            await updateNavbarAuthStatus(); // Navbar giriş durumunu kontrol et
+        });
+
+        function renderCartPage() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const cartList = document.getElementById('cartItemsList');
+            const emptyState = document.getElementById('emptyCartState');
+            const summarySection = document.getElementById('cartSummarySection');
+            const countText = document.getElementById('cartCountText');
+
+            if (cart.length === 0) {
+                cartList.innerHTML = '';
+                cartList.appendChild(emptyState);
+                emptyState.style.display = 'flex';
+                summarySection.style.display = 'none';
+                countText.textContent = 'Sepetiniz boş.';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            summarySection.style.display = 'block';
+            countText.textContent = `Sepetinizde ${cart.length} ürün bulunuyor.`;
+
+            cartList.innerHTML = '';
+            let subtotal = 0;
+
+            cart.forEach((item, index) => {
+                subtotal += item.price;
+
+                const deliveryDate = item.deliveryDate ? new Date(item.deliveryDate).toLocaleDateString('tr-TR') : '-';
+
+                const itemEl = document.createElement('div');
+                itemEl.className = 'cart-item-card';
+                itemEl.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="cart-item-image">
+                    <div class="cart-item-details">
+                        <h4 class="cart-item-name">${item.name}</h4>
+                        <p class="cart-item-size">📅 ${deliveryDate}</p>
+                        ${item.note ? `<p class="cart-item-size">📝 ${item.note}</p>` : ''}
+                        ${item.referenceImage ? `<p class="cart-item-size">📷 Görsel eklendi</p>` : ''}
+                        <p class="cart-item-price">${item.price.toFixed(2)} ₺</p>
+                    </div>
+                    <button class="remove-item-btn" onclick="removeFromCart(${index})" title="Ürünü kaldır">
+                        🗑️
+                    </button>
+                `;
+                cartList.appendChild(itemEl);
+            });
+
+            document.getElementById('totalAmount').textContent = subtotal.toFixed(2) + ' ₺';
+        }
+
+        function removeFromCart(index) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+
+            showMessage('Ürün sepetten kaldırıldı', 'info');
+            renderCartPage();
+            updateMiniCart();
+            updateCartBadge();
+        }
+
+        async function proceedToCheckout() {
+            // Backend session kontrolü yap
+            try {
+                const response = await fetch('/api/auth/status', {
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    showMessage('Sipariş vermek için giriş yapmalısınız', 'warning');
+                    setTimeout(() => {
+                        openLoginModal();
+                    }, 1500);
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!data.loggedIn) {
+                    showMessage('Sipariş vermek için giriş yapmalısınız', 'warning');
+                    setTimeout(() => {
+                        openLoginModal();
+                    }, 1500);
+                    return;
+                }
+
+                // Giriş yapılmış - sipariş tamamlama sayfasına yönlendir
+                window.location.href = 'siparis-tamamla.html';
+            } catch (error) {
+                console.error('Giriş kontrolü hatası:', error);
+                showMessage('Sipariş vermek için giriş yapmalısınız', 'warning');
+                setTimeout(() => {
+                    openLoginModal();
+                }, 1500);
+            }
+        }
+    </script>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <span>🎂</span>
+                    <h3>Ünver Pasta&Kafe</h3>
+                </div>
+                <p class="footer-desc">Taze malzemelerle hazırlanan pastalar, şerbetli tatlılar, kurabiyeler ve ekler.
+                </p>
+            </div>
+
+            <div class="footer-section">
+                <h4>Hızlı Linkler</h4>
+                <ul class="footer-links">
+                    <li><a href="index.html">Ana Sayfa</a></li>
+                    <li><a href="siparislerim.html">Siparişlerim</a></li>
+                    <li><a href="hesabim.html">Hesabım</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>İletişim</h4>
+                <ul class="footer-contact">
+                    <li>📍 Ferit Selim Paşa Caddesi No: 83 34180 34/İstanbul</li>
+                    <li>📞 +90 212 556 3029</li>
+                    <li>📱 instagram unverpastacafe</li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>Çalışma Saatleri</h4>
+                <ul class="footer-hours">
+                    <li>Hergün</li>
+                    <li>06.00 - 00.00</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2024 Ünver Pasta&Kafe. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

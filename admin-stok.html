@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetim Paneli - Stok Yönetimi | Ünver Pasta&Kafe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        :root {
+            --background: #ffffff;
+            --foreground: oklch(0.145 0 0);
+            --card: #ffffff;
+            --primary: #030213;
+            --primary-foreground: #ffffff;
+            --secondary: oklch(0.95 0.0058 264.53);
+            --secondary-foreground: #030213;
+            --muted: #ececf0;
+            --muted-foreground: #717182;
+            --accent: #e9ebef;
+            --accent-foreground: #030213;
+            --destructive: #d4183d;
+            --destructive-foreground: #ffffff;
+            --border: rgba(0, 0, 0, 0.1);
+            --input-background: #f3f3f5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--foreground);
+        }
+    </style>
+</head>
+
+<body class="bg-background">
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="admin-anasayfa.html">
+                <img src="/logo.jpeg" alt="Ünver Pasta&Kafe Admin" class="logo-image"
+                    style="height: 60px; width: auto;">
+            </a>
+        </div>
+        <div class="nav-right">
+            <a href="admin-anasayfa.html" class="nav-link">Ana Sayfa</a>
+            <a href="admin-siparisler.html" class="nav-link">Siparişler</a>
+            <a href="admin-stok.html" class="nav-link admin-nav-active">Stok</a>
+            <a href="admin-kafe-satislari.html" class="nav-link">Kafe Satışları</a>
+            <a href="admin-maliyetler.html" class="nav-link">Maliyetler</a>
+
+            <a href="admin-raporlar.html" class="nav-link">Raporlar</a>
+            <button onclick="adminLogout()" class="logout-btn-admin">Çıkış Yap</button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- HEADER -->
+        <div class="mb-6">
+            <h1 class="text-3xl font-bold text-foreground mb-2">Stok ve Tedarik</h1>
+            <p class="text-lg text-muted-foreground">Malzeme stoklarını takip edin ve tedarik planlayın</p>
+        </div>
+
+
+
+        <!-- SEARCH AND FILTER -->
+        <div class="bg-card rounded-2xl shadow border border-border p-6 mb-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Search -->
+                <div class="md:col-span-1">
+                    <label class="block text-sm font-medium text-foreground mb-2">🔍 Malzeme Ara</label>
+                    <input type="text" id="searchInput" placeholder="Malzeme adı yazın..."
+                        class="w-full px-4 py-3 bg-input-background border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-primary text-foreground"
+                        onkeyup="filterMaterials()">
+                </div>
+
+                <!-- Category Filter -->
+                <div class="md:col-span-1">
+                    <label class="block text-sm font-medium text-foreground mb-2">📂 Kategori</label>
+                    <select id="categoryFilter"
+                        class="w-full px-4 py-3 bg-input-background border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-primary text-foreground"
+                        onchange="filterMaterials()">
+                        <option value="">Tüm Kategoriler</option>
+                        <option value="temel">🌾 Temel Malzemeler</option>
+                        <option value="krema">🥛 Kremalar</option>
+                        <option value="meyve">🍓 Meyveler</option>
+                        <option value="kuruyemis">🥜 Kuruyemiş & Çekirdek</option>
+                        <option value="aroma">🍯 Aromalar & Tatlandırıcılar</option>
+                        <option value="diger">📦 Diğer</option>
+                    </select>
+                </div>
+
+                <!-- Stock Status Filter -->
+                <div class="md:col-span-1">
+                    <label class="block text-sm font-medium text-foreground mb-2">📊 Stok Durumu</label>
+                    <select id="stockFilter"
+                        class="w-full px-4 py-3 bg-input-background border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-primary text-foreground"
+                        onchange="filterMaterials()">
+                        <option value="">Tüm Stoklar</option>
+                        <option value="kritik">🔴 Kritik Seviye</option>
+                        <option value="yeterli">🟢 Yeterli Stok</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Filter Results Info -->
+            <div class="mt-4 flex justify-between items-center">
+                <div id="filterInfo" class="text-sm text-muted-foreground">
+                    Toplam <span id="totalCount">0</span> malzeme gösteriliyor
+                </div>
+                <button onclick="clearFilters()"
+                    class="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg hover:opacity-90 text-sm font-medium">
+                    🗑️ Filtreleri Temizle
+                </button>
+            </div>
+        </div>
+
+        <!-- CRITICAL STOCK ALERTS MOVED TO BOTTOM -->
+
+        <!-- MAIN LAYOUT: TWO COLUMNS -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- LEFT: ALL MATERIALS -->
+            <div class="lg:col-span-2 bg-card rounded-2xl shadow border border-border p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-semibold text-foreground">Tüm Malzemeler</h2>
+                    <div class="flex items-center space-x-4 text-xs">
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-[#10B981] mr-2"></div>
+                            <span class="text-muted-foreground">Yeterli Stok</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-destructive mr-2"></div>
+                            <span class="text-muted-foreground">Kritik Seviye</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="materialsCards" class="space-y-4">
+                    <!-- Material cards will be rendered here -->
+                </div>
+            </div>
+
+            <!-- RIGHT: SUPPLY LIST -->
+            <div class="bg-card rounded-2xl shadow border border-border p-6">
+                <div class="mb-4">
+                    <div class="bg-muted rounded-xl p-4 mb-4">
+                        <p class="text-sm text-muted-foreground mb-1">Tedarik Gerekli</p>
+                        <p class="text-2xl font-bold text-foreground" id="supplyCount">0 Ürün</p>
+                    </div>
+                    <div class="flex items-center mb-4">
+                        <span class="text-xl mr-2">🛒</span>
+                        <h2 class="text-lg font-semibold text-foreground">Tedarik Listesi</h2>
+                    </div>
+                    <div class="bg-muted rounded-xl p-3 mb-4">
+                        <p class="text-sm text-muted-foreground">Sipariş Gerekli</p>
+                        <p class="text-lg font-semibold text-foreground" id="orderCount">0 Ürün</p>
+                    </div>
+                </div>
+                <div id="supplyList" class="space-y-3 mb-4">
+                    <!-- Supply list will be rendered here -->
+                </div>
+                <div id="supplyTotal" class="mt-4 pt-4 border-t border-border">
+                    <!-- Total will be rendered here -->
+                </div>
+                <button onclick="exportSupplyList()"
+                    class="w-full mt-4 px-4 py-3 bg-[#EC4899] text-white rounded-xl hover:opacity-90 text-sm font-medium flex items-center justify-center">
+                    <span class="mr-2">🛒</span>
+                    Alışveriş Listesi
+                </button>
+            </div>
+        </div>
+
+
+    </div>
+
+
+    <script>
+        let allMaterials = [];
+        let filteredMaterials = [];
+        let currentMaterialId = null;
+
+        // Material prices (for supply cost calculation)
+        const materialPrices = {
+            'un': 15,
+            'seker': 12,
+            'yumurta': 2,
+            'tereyagi': 80,
+            'sut': 8,
+            'krema': 25,
+            'vanilya': 200,
+            'kakao': 50,
+            'cikolata': 60,
+            'fondant': 40,
+            'ceviz': 100,
+            'findik': 120,
+            'antep-fistigi': 150,
+            'fistik': 90,
+            'hindistan-cevizi': 30,
+            'acibadem': 80,
+            'damla-sakizi': 150,
+            'lor-peyniri': 40,
+            'portakal': 8,
+            'eksi-maya': 30,
+            'zerdecal': 100,
+            'domates': 10,
+            'biberiye': 200,
+            'siyez-unu': 20,
+            'karabugday-unu': 18,
+            'cavdar-unu': 16,
+            'zeytin': 50,
+            'aci-biber': 30,
+            'karadut': 40
+        };
+
+        // Veritabanından malzemeleri yükle
+        async function loadMaterials() {
+            try {
+                console.log('🔄 Veritabanından malzemeler yükleniyor...');
+                const response = await fetch('/api/materials/with-reservations', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                if (!data.success) {
+                    throw new Error(data.message || 'Malzemeler yüklenemedi');
+                }
+
+                // Veritabanından gelen verileri formatla
+                allMaterials = (data.materials || []).map(m => {
+                    let stockAmount = parseFloat(m.stok_miktari) || 0;
+                    let minStock = m.minimum_stok ? parseFloat(m.minimum_stok) : null;
+                    let unit = (m.birim || 'adet').toLowerCase().trim();
+                    let originalUnit = unit; // Orijinal birimi sakla (stok güncelleme için)
+
+                    // Gram birimindeki ürünleri kilograma çevir
+                    if (unit === 'gram' || unit === 'g' || unit === 'gr') {
+                        stockAmount = stockAmount / 1000; // Gram'ı kilograma çevir
+                        if (minStock !== null) {
+                            minStock = minStock / 1000; // Minimum stoku da kilograma çevir
+                        }
+                        unit = 'kg'; // Birimi kilogram olarak göster
+                        originalUnit = 'gram'; // Orijinal birimi sakla
+                    }
+
+                    // Kritik seviye hesaplama: minimum_stok varsa onu kullan, yoksa stok miktarının %20'si
+                    const criticalLevel = minStock !== null ? minStock : (stockAmount * 0.2);
+
+                    return {
+                        id: m.id || m.malzeme_id, // Backend'den gelen ID'yi kullan
+                        name: m.malzeme_adi || m.ad,
+                        currentStock: stockAmount,
+                        reservedStock: (parseFloat(m.toplam_rezerve) || 0) / (originalUnit === 'gram' || originalUnit === 'g' || originalUnit === 'gr' ? 1000 : 1), // Rezerve stoku da çevir
+                        unit: unit, // Görüntüleme birimi (kg veya diğer)
+                        originalUnit: originalUnit, // Orijinal birim (stok güncelleme için)
+                        criticalLevel: criticalLevel,
+                        category: getMaterialCategory(m.malzeme_adi || m.ad)
+                    };
+                });
+
+                console.log(`✅ ${allMaterials.length} adet malzeme yüklendi`);
+
+                // İlk yüklemede tüm malzemeleri göster
+                filteredMaterials = [...allMaterials];
+
+                renderCriticalAlerts();
+                renderStockTable();
+                renderSupplyList();
+                updateFilterInfo();
+            } catch (error) {
+                console.error('❌ Malzemeler yüklenirken hata:', error);
+                alert('Malzemeler yüklenirken bir hata oluştu. Lütfen sayfayı yenileyin.');
+            }
+        }
+
+        function renderCriticalAlerts() {
+            const criticalMaterials = allMaterials.filter(m => m.currentStock <= m.criticalLevel);
+            const container = document.getElementById('criticalAlerts');
+            if (!container) return;
+
+            if (criticalMaterials.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="rounded-2xl p-4 flex items-center justify-between" style="background-color: #F8EFEF;">
+                    <div class="flex items-center">
+                        <span class="text-3xl mr-4">⚠️</span>
+                        <div>
+                            <h3 class="text-lg font-bold text-destructive mb-1">Kritik Stok Uyarısı!</h3>
+                            <p class="text-sm text-destructive">${criticalMaterials.length} malzeme kritik stok seviyesinde veya altında</p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-xl p-4 ml-4">
+                        <p class="text-sm text-destructive mb-1">Tedarik Gerekli</p>
+                        <p class="text-lg font-bold text-destructive">${criticalMaterials.length} Ürün</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Malzeme kategorisini belirle
+        function getMaterialCategory(name) {
+            const nameLower = name.toLowerCase();
+
+            // Temel malzemeler
+            if (nameLower.includes('un') || nameLower.includes('şeker') || nameLower.includes('yumurta') ||
+                nameLower.includes('süt') || nameLower.includes('tereyağı') || nameLower.includes('maya') ||
+                nameLower.includes('kabartma')) {
+                return 'temel';
+            }
+
+            // Kremalar
+            if (nameLower.includes('krema') || nameLower.includes('labne') || nameLower.includes('mascarpone')) {
+                return 'krema';
+            }
+
+            // Meyveler - Çok daha kapsamlı liste
+            if (nameLower.includes('çilek') || nameLower.includes('muz') || nameLower.includes('portakal') ||
+                nameLower.includes('limon') || nameLower.includes('elma') || nameLower.includes('armut') ||
+                nameLower.includes('kiraz') || nameLower.includes('böğürtlen') || nameLower.includes('frambuaz') ||
+                nameLower.includes('vişne') || nameLower.includes('kivi') || nameLower.includes('mango') ||
+                nameLower.includes('ananas') || nameLower.includes('ahududu') || nameLower.includes('şeftali') ||
+                nameLower.includes('kayısı') || nameLower.includes('üzüm') || nameLower.includes('erik') ||
+                nameLower.includes('incir') || nameLower.includes('hurma') || nameLower.includes('nar') ||
+                nameLower.includes('avokado') || nameLower.includes('papaya') || nameLower.includes('ejder') ||
+                nameLower.includes('passion') || nameLower.includes('meyve') || nameLower.includes('orman meyve') ||
+                nameLower.includes('karadut') || nameLower.includes('dut') || nameLower.includes('böğürtlen') ||
+                nameLower.includes('yaban mersini') || nameLower.includes('cranberry') || nameLower.includes('goji')) {
+                return 'meyve';
+            }
+
+            // Kuruyemiş ve çekirdekler
+            if (nameLower.includes('ceviz') || nameLower.includes('fındık') || nameLower.includes('antep') ||
+                nameLower.includes('fıstık') || nameLower.includes('badem') || nameLower.includes('hindistan') ||
+                nameLower.includes('acibadem') || nameLower.includes('susam') || nameLower.includes('çekirdek') ||
+                nameLower.includes('ayçiçek') || nameLower.includes('kabak çekirdeği') || nameLower.includes('chia') ||
+                nameLower.includes('kaju') || nameLower.includes('pekan') || nameLower.includes('macadamia') ||
+                nameLower.includes('pine') || nameLower.includes('çam fıstığı')) {
+                return 'kuruyemis';
+            }
+
+            // Aromalar ve tatlandırıcılar
+            if (nameLower.includes('vanilya') || nameLower.includes('kakao') || nameLower.includes('çikolata') ||
+                nameLower.includes('fondant') || nameLower.includes('tarçın') || nameLower.includes('zencefil') ||
+                nameLower.includes('karanfil') || nameLower.includes('biberiye') || nameLower.includes('bal') ||
+                nameLower.includes('reçel') || nameLower.includes('marmelat') || nameLower.includes('sos')) {
+                return 'aroma';
+            }
+
+            // Diğer
+            return 'diger';
+        }
+
+        // Malzemeleri filtrele
+        function filterMaterials() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const stockFilter = document.getElementById('stockFilter').value;
+
+            filteredMaterials = allMaterials.filter(material => {
+                // Arama filtresi
+                const matchesSearch = material.name.toLowerCase().includes(searchTerm);
+
+                // Kategori filtresi
+                const matchesCategory = !categoryFilter || material.category === categoryFilter;
+
+                // Stok durumu filtresi
+                let matchesStock = true;
+                if (stockFilter === 'kritik') {
+                    matchesStock = material.currentStock <= material.criticalLevel;
+                } else if (stockFilter === 'yeterli') {
+                    matchesStock = material.currentStock > material.criticalLevel;
+                }
+
+                return matchesSearch && matchesCategory && matchesStock;
+            });
+
+            renderStockTable();
+            updateFilterInfo();
+        }
+
+        // Filtreleri temizle
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('stockFilter').value = '';
+            filteredMaterials = [...allMaterials];
+            renderStockTable();
+            updateFilterInfo();
+        }
+
+        // Filtre bilgisini güncelle
+        function updateFilterInfo() {
+            const totalCount = document.getElementById('totalCount');
+            if (totalCount) {
+                totalCount.textContent = filteredMaterials.length;
+            }
+        }
+
+        function renderStockTable() {
+            const container = document.getElementById('materialsCards');
+
+            // Eğer filtrelenmiş malzeme yoksa boş mesaj göster
+            if (filteredMaterials.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8">
+                        <span class="text-6xl">🔍</span>
+                        <h3 class="text-xl font-semibold text-gray-600 mt-4">Malzeme Bulunamadı</h3>
+                        <p class="text-gray-500 mt-2">Arama kriterlerinizi değiştirmeyi deneyin</p>
+                        <button onclick="clearFilters()" class="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90">
+                            Filtreleri Temizle
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filteredMaterials.map(material => {
+                const available = material.currentStock - material.reservedStock;
+                const totalUsage = material.reservedStock;
+                const isCritical = material.currentStock <= material.criticalLevel;
+                const usagePercentage = material.currentStock > 0 ? (totalUsage / material.currentStock) * 100 : 0;
+                const statusIcon = isCritical ? '⚠️' : '✓';
+                const statusClass = isCritical ? 'bg-destructive/10 text-destructive border border-destructive/20' : 'bg-[#10B981]/10 text-[#10B981] border border-[#10B981]/20';
+                const statusText = isCritical ? 'Kritik' : 'Normal';
+                const progressColor = isCritical ? 'bg-destructive' : 'bg-[#10B981]';
+                const availableColor = isCritical ? 'text-destructive' : 'text-[#10B981]';
+
+                const cardBgColor = isCritical ? '#F8EFEF' : '#ffffff';
+
+                return `
+                    <div class="rounded-2xl p-4 border border-border" style="background-color: ${cardBgColor};">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-base font-semibold text-foreground">${material.name}</h3>
+                            <span class="px-3 py-1 text-xs font-medium rounded-full ${statusClass} flex items-center">
+                                <span class="mr-1.5">${statusIcon}</span>
+                                ${statusText}
+                            </span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-2 mb-3">
+                            <div>
+                                <p class="text-sm text-muted-foreground">Toplam Stok</p>
+                                <p class="text-sm font-medium text-foreground">${material.currentStock.toFixed(2)} ${material.unit}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-muted-foreground">Rezerve</p>
+                                <p class="text-sm font-medium text-[#A855F7]">${material.reservedStock.toFixed(2)} ${material.unit}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-muted-foreground">Kullanılabilir</p>
+                                <p class="text-sm font-medium ${availableColor}">${available.toFixed(2)} ${material.unit}</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-muted-foreground">Kritik Seviye</p>
+                                <p class="text-sm font-medium text-[#F59E0B]">${material.criticalLevel.toFixed(2)} ${material.unit}</p>
+                            </div>
+                            <div class="col-span-2">
+                                <p class="text-sm text-muted-foreground flex items-center">
+                                    <span class="mr-1">📊</span>
+                                    Toplam Kullanım
+                                </p>
+                                <p class="text-sm font-medium ${availableColor}">${totalUsage.toFixed(2)} ${material.unit}</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Progress Bar -->
+                        <div class="mb-4">
+                            <div class="w-full bg-muted rounded-full h-2.5 overflow-hidden">
+                                <div class="${progressColor} h-full rounded-full transition-all" style="width: ${Math.min(usagePercentage, 100)}%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Stock Update Input -->
+                        <div class="flex items-center space-x-2">
+                            <label class="text-sm text-muted-foreground whitespace-nowrap">Stok Güncelle:</label>
+                            <input type="hidden" name="id" value="${material.id}">
+                            <input type="number" id="stockInput_${material.id}" name="stok_miktari" value="${material.currentStock.toFixed(material.unit === 'kg' ? 2 : 0)}" step="${material.unit === 'kg' ? '0.01' : '1'}" min="0" class="flex-1 px-3 py-2 bg-white border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-primary text-foreground text-sm" style="background-color: #ffffff;">
+                            <span class="text-sm text-foreground font-medium">${material.unit}</span>
+                            <button onclick="updateStock(${material.id})" class="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:opacity-90 text-sm font-medium">
+                                Güncelle
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSupplyList() {
+            const criticalMaterials = allMaterials.filter(m => m.currentStock <= m.criticalLevel);
+            const container = document.getElementById('supplyList');
+            const totalContainer = document.getElementById('supplyTotal');
+            const supplyCount = document.getElementById('supplyCount');
+            const orderCount = document.getElementById('orderCount');
+
+            if (supplyCount) supplyCount.textContent = `${criticalMaterials.length} Ürün`;
+            if (orderCount) orderCount.textContent = `${criticalMaterials.length} Ürün`;
+
+            if (criticalMaterials.length === 0) {
+                container.innerHTML = '<p class="text-muted-foreground text-center py-4">Kritik seviyede malzeme bulunmamaktadır.</p>';
+                totalContainer.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = criticalMaterials.map(material => {
+                const available = material.currentStock - material.reservedStock;
+                // Calculate required amount (bring to 2x critical level)
+                const targetStock = material.criticalLevel * 2;
+                const requiredAmount = Math.max(0, targetStock - material.currentStock);
+
+                return `
+                    <div class="bg-muted rounded-xl p-4 border border-border">
+                        <div class="flex items-center mb-3">
+                            <span class="text-lg mr-2">⚠️</span>
+                            <h4 class="font-semibold text-foreground">${material.name}</h4>
+                        </div>
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                            <div>
+                                <p class="text-muted-foreground">Mevcut</p>
+                                <p class="text-foreground font-medium">${material.currentStock.toFixed(2)} ${material.unit}</p>
+                            </div>
+                            <div>
+                                <p class="text-muted-foreground">Rezerve</p>
+                                <p class="text-foreground font-medium">${material.reservedStock.toFixed(2)} ${material.unit}</p>
+                            </div>
+                            <div>
+                                <p class="text-muted-foreground">Kullanılabilir</p>
+                                <p class="text-foreground font-medium">${available.toFixed(2)} ${material.unit}</p>
+                            </div>
+                            <div>
+                                <p class="text-muted-foreground">Hedef Stok</p>
+                                <p class="text-[#10B981] font-semibold">${targetStock.toFixed(0)} ${material.unit}</p>
+                            </div>
+                            <div class="col-span-2">
+                                <p class="text-muted-foreground">Sipariş Miktarı</p>
+                                <p class="text-[#EC4899] font-semibold">${requiredAmount.toFixed(2)} ${material.unit}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalContainer.innerHTML = `
+                <div class="space-y-2">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-muted-foreground">Toplam Ürün</span>
+                        <span class="text-foreground font-semibold">${criticalMaterials.length}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateStock(materialId) {
+            const input = document.getElementById(`stockInput_${materialId}`);
+            const amount = parseFloat(input.value);
+
+            console.log(`🔄 Stok güncelleme başlatılıyor: ID=${materialId}, Yeni Stok=${amount}`);
+
+            if (isNaN(amount) || amount < 0) {
+                alert('Lütfen geçerli bir miktar girin!');
+                return;
+            }
+
+            const material = allMaterials.find(m => m.id === materialId);
+            if (!material) {
+                alert('Malzeme bulunamadı!');
+                return;
+            }
+
+            // Eğer orijinal birim gram ise, kilogram cinsinden girilen değeri grama çevir
+            let amountToSend = amount;
+            if (material.originalUnit === 'gram' || material.originalUnit === 'g' || material.originalUnit === 'gr') {
+                amountToSend = amount * 1000; // Kilogram'ı grama çevir
+                console.log(`🔄 Birim dönüşümü: ${amount} kg -> ${amountToSend} gram`);
+            }
+
+            // Backend'e stok güncelleme isteği gönder
+            fetch('/api/materials/update', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'include',
+                body: JSON.stringify({
+                    id: materialId,
+                    stok_miktari: amountToSend
+                })
+            })
+                .then(response => {
+                    console.log(`📡 Response status: ${response.status}`);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('📦 Response data:', data);
+                    if (data.success) {
+                        console.log('✅ Stok başarıyla güncellendi!');
+                        material.currentStock = amount;
+                        alert(`Stok ${amount.toFixed(2)} ${material.unit} olarak güncellendi!`);
+                        // Veritabanından yeniden yükle
+                        loadMaterials();
+                    } else {
+                        console.error('❌ Stok güncelleme başarısız:', data.message);
+                        alert('Stok güncellenirken bir hata oluştu: ' + (data.message || 'Bilinmeyen hata'));
+                    }
+                })
+                .catch(error => {
+                    console.error('❌ Stok güncelleme hatası:', error);
+                    alert('Stok güncellenirken bir hata oluştu. Lütfen konsolu kontrol edin.');
+                });
+        }
+
+        function exportSupplyList() {
+            const criticalMaterials = allMaterials.filter(m => m.currentStock <= m.criticalLevel);
+
+            if (criticalMaterials.length === 0) {
+                alert('Kritik seviyede malzeme bulunmamaktadır.');
+                return;
+            }
+
+            // Modal'ı göster
+            showSupplyListModal(criticalMaterials);
+        }
+
+        function showSupplyListModal(criticalMaterials) {
+            // Basit alışveriş listesi modal'ı
+            const modalHTML = `
+                <div id="supplyListModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-hidden">
+                        <!-- Header -->
+                        <div class="bg-red-500 text-white p-6">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h2 class="text-xl font-bold flex items-center">
+                                        🛒 Alışveriş Listesi
+                                    </h2>
+                                    <p class="text-red-100 mt-1">${criticalMaterials.length} ürün eksik</p>
+                                </div>
+                                <button onclick="closeSupplyListModal()" class="text-white hover:text-red-200 text-2xl font-bold">
+                                    ×
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Content -->
+                        <div class="p-6 overflow-y-auto max-h-[60vh]">
+                            <div class="space-y-3">
+                                ${criticalMaterials.map(material => {
+                const available = material.currentStock - material.reservedStock;
+                const shortage = material.criticalLevel - available;
+                const buyAmount = Math.max(shortage, material.criticalLevel);
+
+                return `
+                                        <div class="flex items-center justify-between p-4 bg-red-50 border border-red-200 rounded-lg">
+                                            <div class="flex items-center">
+                                                <span class="text-2xl mr-3">❌</span>
+                                                <div>
+                                                    <h3 class="font-semibold text-gray-900">${material.name}</h3>
+                                                    <p class="text-sm text-red-600">
+                                                        Kaldı: ${available.toFixed(0)} ${material.unit} 
+                                                        ${available <= 0 ? '(Bitti!)' : '(Az kaldı)'}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div class="text-right">
+                                                <p class="font-bold text-lg text-red-600">${buyAmount.toFixed(0)} ${material.unit}</p>
+                                                <p class="text-xs text-gray-500">alın</p>
+                                            </div>
+                                        </div>
+                                    `;
+            }).join('')}
+                            </div>
+                            
+                            ${criticalMaterials.length === 0 ? `
+                                <div class="text-center py-8">
+                                    <span class="text-6xl">✅</span>
+                                    <h3 class="text-xl font-semibold text-green-600 mt-4">Harika!</h3>
+                                    <p class="text-gray-600">Tüm malzemeler yeterli seviyede</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                        
+                        <!-- Footer -->
+                        <div class="bg-gray-50 px-6 py-4 border-t">
+                            <div class="flex space-x-3">
+                                <button onclick="printShoppingList()" class="flex-1 px-4 py-3 bg-blue-500 text-white rounded-xl hover:bg-blue-600 font-medium flex items-center justify-center">
+                                    <span class="mr-2">🖨️</span>
+                                    Listeyi Yazdır
+                                </button>
+                                <button onclick="closeSupplyListModal()" class="px-6 py-3 bg-gray-500 text-white rounded-xl hover:bg-gray-600 font-medium">
+                                    Kapat
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Modal'ı sayfaya ekle
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+
+        function closeSupplyListModal() {
+            const modal = document.getElementById('supplyListModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function downloadSupplyListCSV() {
+            const criticalMaterials = allMaterials.filter(m => m.currentStock <= m.criticalLevel);
+
+            let csv = 'Malzeme,Mevcut Stok,Rezerve,Kullanılabilir,Kritik Seviye,Sipariş Miktarı,Birim,Birim Fiyat,Toplam Maliyet\n';
+            let totalCost = 0;
+
+            criticalMaterials.forEach(material => {
+                const available = material.currentStock - material.reservedStock;
+                const requiredAmount = Math.max(0, (material.criticalLevel * 2) - material.currentStock);
+                const unitPrice = materialPrices[material.id] || materialPrices[material.name?.toLowerCase().replace(/\s+/g, '-')] || 10;
+                const cost = requiredAmount * unitPrice;
+                totalCost += cost;
+
+                csv += `${material.name},${material.currentStock.toFixed(2)},${material.reservedStock.toFixed(2)},${available.toFixed(2)},${material.criticalLevel.toFixed(2)},${requiredAmount.toFixed(2)},${material.unit},${unitPrice},${cost.toFixed(2)}\n`;
+            });
+
+            csv += `\nToplam Maliyet,,,,,,,,${totalCost.toFixed(2)} ₺`;
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `kritik-stok-tedarik-listesi-${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function printShoppingList() {
+            const criticalMaterials = allMaterials.filter(m => m.currentStock <= m.criticalLevel);
+
+            let printContent = `
+                <html>
+                <head>
+                    <title>Alışveriş Listesi</title>
+                    <style>
+                        body { 
+                            font-family: Arial, sans-serif; 
+                            margin: 20px; 
+                            font-size: 16px;
+                        }
+                        .header { 
+                            text-align: center; 
+                            margin-bottom: 30px; 
+                            border-bottom: 3px solid #dc2626; 
+                            padding-bottom: 20px; 
+                        }
+                        .header h1 { 
+                            color: #dc2626; 
+                            margin: 0; 
+                            font-size: 28px;
+                        }
+                        .header p { 
+                            color: #666; 
+                            margin: 10px 0; 
+                            font-size: 18px;
+                        }
+                        .item { 
+                            display: flex; 
+                            justify-content: space-between; 
+                            align-items: center;
+                            padding: 15px; 
+                            margin-bottom: 10px; 
+                            border: 2px solid #dc2626; 
+                            border-radius: 8px; 
+                            background: #fef2f2;
+                        }
+                        .item-name { 
+                            font-weight: bold; 
+                            font-size: 18px; 
+                            color: #dc2626; 
+                        }
+                        .item-status { 
+                            font-size: 14px; 
+                            color: #666; 
+                            margin-top: 5px;
+                        }
+                        .item-amount { 
+                            font-weight: bold; 
+                            font-size: 20px; 
+                            color: #dc2626; 
+                            text-align: right;
+                        }
+                        .checkbox { 
+                            width: 20px; 
+                            height: 20px; 
+                            border: 2px solid #dc2626; 
+                            margin-right: 15px;
+                        }
+                        .footer {
+                            margin-top: 30px;
+                            text-align: center;
+                            color: #666;
+                            font-size: 14px;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>🛒 Alışveriş Listesi</h1>
+                        <p>Tarih: ${new Date().toLocaleDateString('tr-TR')}</p>
+                        <p><strong>${criticalMaterials.length} ürün eksik - Hemen alın!</strong></p>
+                    </div>
+            `;
+
+            criticalMaterials.forEach((material, index) => {
+                const available = material.currentStock - material.reservedStock;
+                const buyAmount = Math.max(material.criticalLevel - available, material.criticalLevel);
+
+                printContent += `
+                    <div class="item">
+                        <div style="display: flex; align-items: center;">
+                            <div class="checkbox"></div>
+                            <div>
+                                <div class="item-name">${index + 1}. ${material.name}</div>
+                                <div class="item-status">
+                                    Kaldı: ${available.toFixed(0)} ${material.unit} 
+                                    ${available <= 0 ? '(Bitti!)' : '(Az kaldı!)'}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="item-amount">
+                            ${buyAmount.toFixed(0)} ${material.unit}<br>
+                            <small style="font-size: 12px; font-weight: normal;">alın</small>
+                        </div>
+                    </div>
+                `;
+            });
+
+            printContent += `
+                    <div class="footer">
+                        <p><strong>✅ Alışverişi tamamladıktan sonra bu listeyi işaretleyin</strong></p>
+                        <p>Ünver Pasta & Kafe - Malzeme Tedarik Listesi</p>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Stok uyarıları fonksiyonları
+        async function loadStokUyarilari() {
+            try {
+                const response = await fetch('/api/stok-uyarilari', {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.success && data.uyarilar && data.uyarilar.length > 0) {
+                    displayStokUyarilari(data.uyarilar);
+                } else {
+                    hideStokUyarilari();
+                }
+            } catch (error) {
+                console.error('❌ Stok uyarıları yüklenirken hata:', error);
+                hideStokUyarilari();
+            }
+        }
+
+        function displayStokUyarilari(uyarilar) {
+            const container = document.getElementById('stokUyarilariContainer');
+            const list = document.getElementById('stokUyarilariList');
+
+            if (!container || !list) return;
+
+            list.innerHTML = '';
+
+            uyarilar.forEach(uyari => {
+                const uyariDiv = document.createElement('div');
+                uyariDiv.className = 'flex items-center justify-between bg-white p-3 rounded-lg border border-red-200';
+                uyariDiv.innerHTML = `
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-2">
+                            <span class="font-medium text-red-800">${uyari.malzeme_adi}</span>
+                            <span class="text-sm text-red-600">Sipariş #${uyari.siparis_id}</span>
+                        </div>
+                        <div class="text-sm text-red-600 mt-1">
+                            Gerekli: ${uyari.gerekli_miktar} | Mevcut: ${uyari.mevcut_stok} | Eksik: ${uyari.eksik_miktar}
+                        </div>
+                        <div class="text-xs text-gray-500 mt-1">
+                            ${new Date(uyari.uyari_tarihi).toLocaleString('tr-TR')}
+                        </div>
+                    </div>
+                    <button onclick="cozulduOlarakIsaretle(${uyari.uyari_id})" 
+                            class="ml-4 px-3 py-1 bg-green-600 text-white text-xs rounded hover:bg-green-700 transition-colors">
+                        Çözüldü
+                    </button>
+                `;
+                list.appendChild(uyariDiv);
+            });
+
+            container.classList.remove('hidden');
+        }
+
+        function hideStokUyarilari() {
+            const container = document.getElementById('stokUyarilariContainer');
+            if (container) {
+                container.classList.add('hidden');
+            }
+        }
+
+        function toggleStokUyarilari() {
+            const container = document.getElementById('stokUyarilariContainer');
+            if (container) {
+                container.classList.add('hidden');
+            }
+        }
+
+        async function cozulduOlarakIsaretle(uyariId) {
+            try {
+                const response = await fetch(`/api/stok-uyarilari/${uyariId}/cozuldu`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    // Stok uyarılarını yeniden yükle
+                    loadStokUyarilari();
+                } else {
+                    alert('Stok uyarısı güncellenirken hata oluştu');
+                }
+            } catch (error) {
+                console.error('❌ Stok uyarısı güncellenirken hata:', error);
+                alert('Stok uyarısı güncellenirken hata oluştu');
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadMaterials();
+            loadStokUyarilari(); // Stok uyarılarını yükle
+        });
+    </script>
+    <script src="/api.js"></script>
+    <script src="/script.js"></script>
+    <script src="/fix_system.js"></script>
+    <script src="/admin_fix.js"></script>
+</body>
+
+</html>

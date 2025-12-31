@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ana Sayfa | Ünver Pasta&Kafe</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="index.html">
+                <img src="/logo.jpeg" class="logo" alt="Ünver Pasta&Kafe">
+            </a>
+        </div>
+        <div class="nav-right">
+            <a href="index.html" class="nav-link nav-active">Ana Sayfa</a>
+            <a href="siparislerim.html" class="nav-link">Siparişlerim</a>
+
+            <a href="giris.html" class="nav-link" id="girisYapLink">Giriş Yap</a>
+            <a href="hesabim.html" class="nav-link" id="hesabimLink" style="display: none;">Hesabım</a>
+            <a href="javascript:void(0);" class="nav-link" id="cikisYapLink" style="display: none;"
+                onclick="logout()">Çıkış Yap</a>
+
+            <div class="cart-icon-wrapper">
+                <svg class="cart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#444"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="8" cy="21" r="1"></circle>
+                    <circle cx="19" cy="21" r="1"></circle>
+                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.72a2 2 0 0 0 2-1.58L23 6H6"></path>
+                </svg>
+                <span class="cart-badge">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MINI SEPET -->
+    <div id="miniCart" class="mini-cart">
+        <div class="mini-cart-content">
+            <p class="empty-mini-cart">Sepetiniz boş</p>
+            <a href="index.html" class="browse-link">Ürünlere göz atın →</a>
+        </div>
+    </div>
+
+    <!-- HERO -->
+    <main class="main-content">
+        <div class="hero-box">
+            <h2>Ünver Pasta&Kafe'ye Hoş Geldiniz</h2>
+            <p>Taze malzemelerle hazırlanan pastalar, şerbetli tatlılar, kurabiyeler ve ekler.</p>
+        </div>
+
+        <!-- KATEGORİ SEKMELERİ -->
+        <div class="category-tabs-container">
+            <div class="category-tabs">
+                <button class="category-tab active" data-category="cakes" onclick="filterProducts('cakes')">
+                    Pastalar
+                </button>
+                <button class="category-tab" data-category="serbetli" onclick="filterProducts('serbetli')">
+                    Şerbetli Tatlılar
+                </button>
+                <button class="category-tab" data-category="cookies" onclick="filterProducts('cookies')">
+                    Kurabiyeler
+                </button>
+                <button class="category-tab" data-category="ekler" onclick="filterProducts('ekler')">
+                    Ekler
+                </button>
+            </div>
+        </div>
+
+        <!-- ÜRÜN GRID -->
+        <div class="products-grid" id="productsGrid">
+            <!-- JavaScript ile doldurulacak -->
+        </div>
+    </main>
+
+    <!-- ÜRÜN SEÇİM MODAL -->
+    <div id="productModal" class="product-modal">
+        <div class="product-modal-backdrop" onclick="closeProductModal()"></div>
+        <div class="product-modal-content">
+            <button class="product-modal-close" onclick="closeProductModal()">&times;</button>
+
+            <div class="product-modal-layout">
+                <div class="product-options-side">
+                    <p class="product-modal-subtitle" id="modalProductSubtitle">Pasta için teslim tarihini seçin.</p>
+
+                    <div class="option-section">
+                        <div class="option-header">
+                            <span class="option-icon">📏</span>
+                            <div>
+                                <h3>Boyut</h3>
+                                <p>Kaç kişilik olsun?</p>
+                            </div>
+                        </div>
+                        <div class="size-options">
+                            <label class="size-option" data-size="4" data-size-price="200">
+                                <input type="radio" name="size" value="4" checked>
+                                <div class="size-option-content">
+                                    <div class="size-icon">👥</div>
+                                    <div class="size-details">
+                                        <span class="size-name">4 Kişilik</span>
+                                        <span class="size-desc">Küçük gruplar</span>
+                                    </div>
+                                    <div class="size-price">200₺</div>
+                                </div>
+                                <div class="size-check">✓</div>
+                            </label>
+                            <label class="size-option" data-size="8" data-size-price="300">
+                                <input type="radio" name="size" value="8">
+                                <div class="size-option-content">
+                                    <div class="size-icon">👨‍👩‍👧‍👦</div>
+                                    <div class="size-details">
+                                        <span class="size-name">8 Kişilik</span>
+                                        <span class="size-desc">Aile toplantıları</span>
+                                    </div>
+                                    <div class="size-price">300₺</div>
+                                </div>
+                                <div class="size-check">✓</div>
+                            </label>
+                            <label class="size-option" data-size="12" data-size-price="450">
+                                <input type="radio" name="size" value="12">
+                                <div class="size-option-content">
+                                    <div class="size-icon">🎉</div>
+                                    <div class="size-details">
+                                        <span class="size-name">12 Kişilik</span>
+                                        <span class="size-desc">Parti ve kutlamalar</span>
+                                    </div>
+                                    <div class="size-price">450₺</div>
+                                </div>
+                                <div class="size-check">✓</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="option-section">
+                        <div class="option-header">
+                            <span class="option-icon">🍰</span>
+                            <div>
+                                <h3>Krema Türü</h3>
+                                <p>Hangi krema ile hazırlansın?</p>
+                            </div>
+                        </div>
+                        <div class="cream-grid">
+                            <label class="cream-option" data-cream="vanilya">
+                                <input type="radio" name="cream" value="vanilya" checked>
+                                <div class="cream-option-content">
+                                    <span class="cream-name">Vanilya Krema</span>
+                                </div>
+                                <div class="cream-check">✓</div>
+                            </label>
+                            <label class="cream-option" data-cream="cikolata">
+                                <input type="radio" name="cream" value="cikolata">
+                                <div class="cream-option-content">
+                                    <span class="cream-name">Çikolata Krema</span>
+                                </div>
+                                <div class="cream-check">✓</div>
+                            </label>
+                            <label class="cream-option" data-cream="karamel">
+                                <input type="radio" name="cream" value="karamel">
+                                <div class="cream-option-content">
+                                    <span class="cream-name">Karamel Krema</span>
+                                </div>
+                                <div class="cream-check">✓</div>
+                            </label>
+                            <label class="cream-option" data-cream="frambuaz">
+                                <input type="radio" name="cream" value="frambuaz">
+                                <div class="cream-option-content">
+                                    <span class="cream-name">Frambuazlı Krema</span>
+                                </div>
+                                <div class="cream-check">✓</div>
+                            </label>
+                            <label class="cream-option" data-cream="cilek">
+                                <input type="radio" name="cream" value="cilek">
+                                <div class="cream-option-content">
+                                    <span class="cream-name">Çilekli Krema</span>
+                                </div>
+                                <div class="cream-check">✓</div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="option-section">
+                        <div class="option-header">
+                            <span class="option-icon">🍓</span>
+                            <div>
+                                <h3>Meyve Seçimi</h3>
+                                <p>En fazla 2 tane meyve seçebilirsiniz</p>
+                            </div>
+                        </div>
+                        <div class="fruit-grid-modal">
+                            <div class="fruit-card-modal selected" data-fruit="none">
+                                <span class="fruit-emoji-modal">🚫</span>
+                                <span class="fruit-name-modal">Meyve İstemiyorum</span>
+                                <div class="check-icon-modal">✓</div>
+                            </div>
+                            <div class="fruit-card-modal" data-fruit="strawberry">
+                                <span class="fruit-emoji-modal">🍓</span>
+                                <span class="fruit-name-modal">Çilek</span>
+                            </div>
+                            <div class="fruit-card-modal" data-fruit="banana">
+                                <span class="fruit-emoji-modal">🍌</span>
+                                <span class="fruit-name-modal">Muz</span>
+                            </div>
+                            <div class="fruit-card-modal" data-fruit="kiwi">
+                                <span class="fruit-emoji-modal">🥝</span>
+                                <span class="fruit-name-modal">Kivi</span>
+                            </div>
+                            <div class="fruit-card-modal" data-fruit="raspberry">
+                                <span class="fruit-emoji-modal">🫐</span>
+                                <span class="fruit-name-modal">Frambuaz</span>
+                            </div>
+                            <div class="fruit-card-modal" data-fruit="mandarin">
+                                <span class="fruit-emoji-modal">🍊</span>
+                                <span class="fruit-name-modal">Mandalina</span>
+                            </div>
+                            <div class="fruit-card-modal" data-fruit="mixed">
+                                <span class="fruit-emoji-modal">🍇</span>
+                                <span class="fruit-name-modal">Karma Meyve</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ŞERBETLİ TATLI MİKTAR ARTIRMA BÖLÜMÜ (500gr artışlar) -->
+                    <div class="option-section" id="quantitySection" style="display: none;">
+                        <div class="option-header">
+                            <span class="option-icon">⚖️</span>
+                            <div>
+                                <h3>Gramaj Seçimi</h3>
+                                <p>İstediğiniz miktarı seçin</p>
+                            </div>
+                        </div>
+                        <div class="quantity-controls">
+                            <div class="quantity-display">
+                                <span class="quantity-amount" id="quantityAmount">500</span>
+                                <span class="quantity-unit">gram</span>
+                            </div>
+                            <div class="quantity-buttons-row">
+                                <button type="button" class="quantity-btn quantity-btn-decrease"
+                                    id="decreaseQuantityBtn" onclick="decreaseQuantity()" style="display: none;">
+                                    <span class="quantity-btn-icon">-</span>
+                                    <span class="quantity-btn-text">500g Azalt</span>
+                                </button>
+                                <button type="button" class="quantity-btn" id="increaseQuantityBtn"
+                                    onclick="increaseQuantity()">
+                                    <span class="quantity-btn-icon">+</span>
+                                    <span class="quantity-btn-text">500g Ekle</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EKLER/KURABİYELER ADET ARTIRMA BÖLÜMÜ -->
+                    <div class="option-section" id="pieceQuantitySection" style="display: none;">
+                        <div class="option-header">
+                            <span class="option-icon">🔢</span>
+                            <div>
+                                <h3>Adet</h3>
+                                <p>Kaç adet istersiniz?</p>
+                            </div>
+                        </div>
+                        <div class="quantity-controls">
+                            <div class="quantity-display">
+                                <span class="quantity-amount" id="pieceQuantityAmount">1</span>
+                                <span class="quantity-unit">adet</span>
+                            </div>
+                            <button type="button" class="quantity-btn" id="increasePieceBtn"
+                                onclick="increasePieceQuantity()">
+                                <span class="quantity-btn-icon">+</span>
+                                <span class="quantity-btn-text">1 Adet Ekle</span>
+                            </button>
+                            <button type="button" class="quantity-btn quantity-btn-decrease" id="decreasePieceBtn"
+                                onclick="decreasePieceQuantity()" style="display: none;">
+                                <span class="quantity-btn-icon">-</span>
+                                <span class="quantity-btn-text">1 Adet Azalt</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="option-section">
+                        <div class="option-header">
+                            <span class="option-icon">📅</span>
+                            <div>
+                                <h3>Teslim Tarihi</h3>
+                                <p>Ne zaman teslim alalım?</p>
+                            </div>
+                        </div>
+
+                        <div class="date-input-wrapper">
+                            <input type="date" id="modalDeliveryDate" class="date-input">
+                            <span class="date-icon">📅</span>
+                        </div>
+
+                        <div class="date-warning">
+                            <span>⚠️</span>
+                            <span>Pastalar minimum 3 gün önceden sipariş edilmelidir</span>
+                        </div>
+                    </div>
+
+                    <div class="option-section">
+                        <div class="option-header">
+                            <span class="option-icon">📝</span>
+                            <div>
+                                <h3>Not</h3>
+                                <p>Eklemek istediğiniz özel bir not varsa yazabilirsiniz</p>
+                            </div>
+                        </div>
+
+                        <textarea id="modalNote" class="note-textarea"
+                            placeholder="Örneğin: Doğum günü pastası, üzerine isim yazılsın..." rows="4"></textarea>
+                    </div>
+                </div>
+
+                <div class="product-summary-side">
+                    <div class="summary-card">
+                        <span class="summary-badge">Sipariş Özeti</span>
+
+                        <div class="summary-product-image">
+                            <img id="modalProductImage" src="" alt="">
+                            <span class="summary-product-name" id="modalProductName"></span>
+                        </div>
+
+                        <div class="summary-details">
+                            <div class="summary-row" id="summarySizeRow">
+                                <span><span class="summary-icon">📏</span> Boyut</span>
+                                <span id="summarySize">4 Kişilik</span>
+                            </div>
+                            <div class="summary-row" id="summaryCreamRow">
+                                <span><span class="summary-icon">🍰</span> Krema</span>
+                                <span id="summaryCream">Vanilya Krema</span>
+                            </div>
+                            <div class="summary-row" id="summaryFruitRow">
+                                <span><span class="summary-icon">🍓</span> Meyve</span>
+                                <span id="summaryFruit">Meyve İstemiyorum</span>
+                            </div>
+                            <div class="summary-row" id="summaryDateRow" style="display: none;">
+                                <span><span class="summary-icon">📅</span> Teslim</span>
+                                <span id="summaryDate">-</span>
+                            </div>
+                            <div class="summary-row" id="summaryNoteRow" style="display: none;">
+                                <span><span class="summary-icon">📝</span> Not</span>
+                                <span id="summaryNote">-</span>
+                            </div>
+                        </div>
+
+                        <div class="summary-total">
+                            <span>Toplam Fiyat</span>
+                            <span class="total-price" id="summaryTotal">0 ₺</span>
+                        </div>
+
+                        <button class="add-to-cart-final-btn" onclick="addToCartWithOptions()">
+                            <span>✓</span> Sepete Ekle
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GİRİŞ MODAL -->
+    <div id="loginModal" class="modal">
+        <div class="modal-backdrop" onclick="closeLoginModal()"></div>
+        <div class="modal-content login-modal-content">
+            <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+
+            <div class="login-modal-header">
+                <img src="/logo.jpeg" class="login-modal-logo" alt="Ünver Pasta&Kafe">
+                <h2>Hoş Geldiniz</h2>
+                <p>Hesabınıza giriş yapın</p>
+            </div>
+
+            <div class="login-tabs">
+                <button class="login-tab active" data-tab="email">
+                    <span class="tab-icon">✉️</span>
+                    E-posta
+                </button>
+                <button class="login-tab" data-tab="phone">
+                    <span class="tab-icon">📱</span>
+                    Telefon
+                </button>
+            </div>
+
+            <form id="emailLoginForm" class="login-form active">
+                <div class="form-group">
+                    <label for="loginEmail">E-posta Adresi</label>
+                    <input type="email" id="loginEmail" placeholder="ornek@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Şifre</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                        <button type="button" class="toggle-password"
+                            onclick="togglePasswordVisibility('loginPassword')">👁</button>
+                    </div>
+                </div>
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" id="rememberMe">
+                        <span>Beni hatırla</span>
+                    </label>
+                    <a href="#" class="forgot-password">Şifremi unuttum</a>
+                </div>
+                <button type="submit" class="login-btn">Giriş Yap</button>
+            </form>
+
+            <form id="phoneLoginForm" class="login-form">
+                <div class="form-group">
+                    <label for="loginPhone">Telefon Numarası</label>
+                    <div class="phone-input-wrapper">
+                        <span class="phone-prefix">+90</span>
+                        <input type="tel" id="loginPhone" placeholder="5XX XXX XX XX" maxlength="10" required>
+                    </div>
+                </div>
+                <div id="otpSection" class="otp-section hidden">
+                    <label>Doğrulama Kodu</label>
+                    <p class="otp-info">Telefonunuza gönderilen 6 haneli kodu girin</p>
+                    <div class="otp-inputs">
+                        <input type="text" maxlength="1" class="otp-input" data-index="0">
+                        <input type="text" maxlength="1" class="otp-input" data-index="1">
+                        <input type="text" maxlength="1" class="otp-input" data-index="2">
+                        <input type="text" maxlength="1" class="otp-input" data-index="3">
+                        <input type="text" maxlength="1" class="otp-input" data-index="4">
+                        <input type="text" maxlength="1" class="otp-input" data-index="5">
+                    </div>
+                </div>
+                <button type="submit" class="login-btn" id="phoneLoginBtn">Kod Gönder</button>
+            </form>
+
+            <div class="login-divider"><span>veya</span></div>
+
+            <div class="register-section">
+                <p>Hesabınız yok mu?</p>
+                <button type="button" class="register-btn" onclick="showRegisterModal()">Kayıt Ol</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- KAYIT MODAL -->
+    <div id="registerModal" class="modal">
+        <div class="modal-backdrop" onclick="closeRegisterModal()"></div>
+        <div class="modal-content register-modal">
+            <button class="modal-close" onclick="closeRegisterModal()">&times;</button>
+            <h2>Hesap Oluştur</h2>
+            <p class="modal-subtitle">Bilgilerinizi girerek kayıt olun</p>
+            <form id="registerForm" class="register-form">
+                <div class="form-group">
+                    <label for="regName">Ad Soyad *</label>
+                    <input type="text" id="regName" placeholder="Adınız ve soyadınız" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">E-posta *</label>
+                    <input type="email" id="regEmail" placeholder="ornek@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPhone">Telefon *</label>
+                    <div class="phone-input-wrapper">
+                        <span class="phone-prefix">+90</span>
+                        <input type="tel" id="regPhone" placeholder="5XX XXX XX XX" maxlength="10" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Şifre *</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="regPassword" placeholder="En az 6 karakter" minlength="6" required>
+                        <button type="button" class="toggle-password"
+                            onclick="togglePasswordVisibility('regPassword')">👁</button>
+                    </div>
+                </div>
+                <label class="terms-checkbox">
+                    <input type="checkbox" required>
+                    <span><a href="#">Kullanım şartlarını</a> kabul ediyorum</span>
+                </label>
+                <button type="submit" class="login-btn">Kayıt Ol</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="message-box" class="message-box"></div>
+
+    <script src="script.js"></script>
+    <script>
+        // Dinamik ürün verileri - veritabanından çekilecek
+        let products = {
+            cakes: [],
+            serbetli: [],
+            cookies: [],
+            ekler: []
+        };
+        let currentCategory = 'cakes';
+
+        // Veritabanından ürünleri yükle
+        async function loadProductsFromDatabase() {
+            try {
+                console.log('🔄 Veritabanından ürünler yükleniyor...');
+
+                // Tüm ürünleri çek
+                const response = await fetch('/api/products/all', {
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.success && data.products) {
+                    // Ürünleri kategorilere ayır
+                    products.cakes = data.products.filter(p =>
+                        p.category && p.category.toLowerCase().includes('pasta')
+                    ).map(p => ({
+                        id: p.id,
+                        name: p.name,
+                        price: getProductPrice(p),
+                        desc: getProductDescription(p),
+                        image: getProductImage(p),
+                        category: p.category
+                    }));
+
+                    products.serbetli = data.products.filter(p =>
+                        p.category && p.category.toLowerCase().includes('şerbetli')
+                    ).map(p => ({
+                        id: p.id,
+                        name: p.name,
+                        price: getProductPrice(p),
+                        desc: getProductDescription(p),
+                        image: getProductImage(p),
+                        category: p.category
+                    }));
+
+                    products.cookies = data.products.filter(p =>
+                        p.category && p.category.toLowerCase().includes('kurabiye')
+                    ).map(p => ({
+                        id: p.id,
+                        name: p.name,
+                        price: getProductPrice(p),
+                        desc: getProductDescription(p),
+                        image: getProductImage(p),
+                        category: p.category
+                    }));
+
+                    products.ekler = data.products.filter(p => {
+                        const cat = (p.category || '').toLowerCase();
+                        const name = (p.name || '').toLowerCase();
+                        // Kategori ekler içermeli ve adında börek/borek geçmemeli
+                        return cat.includes('ekler') &&
+                            !name.includes('börek') &&
+                            !name.includes('borek');
+                    }).map(p => ({
+                        id: p.id,
+                        name: p.name,
+                        price: getProductPrice(p),
+                        desc: getProductDescription(p),
+                        image: getProductImage(p),
+                        category: p.category
+                    }));
+
+                    console.log(`✅ Ürünler yüklendi:`);
+                    console.log(`   🍰 Pastalar: ${products.cakes.length}`);
+                    console.log(`   🍯 Şerbetli Tatlılar: ${products.serbetli.length}`);
+                    console.log(`   🍪 Kurabiyeler: ${products.cookies.length}`);
+                    console.log(`   🧁 Ekler: ${products.ekler.length}`);
+
+                    // İlk kategoriyi göster
+                    renderProducts(currentCategory);
+                } else {
+                    throw new Error('Ürün verisi alınamadı');
+                }
+
+            } catch (error) {
+                console.error('❌ Ürün yükleme hatası:', error);
+                // Hata durumunda varsayılan ürünleri göster
+                loadFallbackProducts();
+            }
+        }
+
+        // Ürün fiyatını hesapla
+        function getProductPrice(product) {
+            // Önce varyasyon fiyatını kontrol et
+            if (product.variations && product.variations.length > 0) {
+                return Math.round(product.variations[0].price || 0);
+            }
+
+            // Kategori bazlı varsayılan fiyatlar
+            const category = product.category?.toLowerCase() || '';
+            if (category.includes('pasta')) return 1200;
+            if (category.includes('şerbetli')) return 45;
+            if (category.includes('kurabiye')) return 15;
+            if (category.includes('ekler')) return 25;
+            return 100;
+        }
+
+        // Ürün açıklaması oluştur
+        function getProductDescription(product) {
+            const category = product.category?.toLowerCase() || '';
+            if (category.includes('pasta')) return 'Özel tarifimizle hazırlanan nefis pasta';
+            if (category.includes('şerbetli')) return 'Geleneksel şerbetli tatlı';
+            if (category.includes('kurabiye')) return 'Taze malzemelerle hazırlanan kurabiye';
+            if (category.includes('ekler')) return 'Krema dolgulu nefis ekler';
+            return 'Özenle hazırlanan lezzetli ürün';
+        }
+
+        // Ürün görseli belirle
+        function getProductImage(product) {
+            // Eğer ürünün kendi görseli varsa onu kullan (veritabanından gelen görsel)
+            if (product.image) {
+                // Eğer zaten tam URL ise (http:// veya https://), olduğu gibi döndür
+                if (product.image.startsWith('http://') || product.image.startsWith('https://')) {
+                    return product.image;
+                }
+                // Eğer '/' ile başlıyorsa (örn: /public/...), olduğu gibi döndür
+                if (product.image.startsWith('/')) {
+                    return product.image;
+                }
+                // Eğer sadece dosya adı ise, /public/ prefix'i ekle
+                return `/public/${product.image}`;
+            }
+
+            // Eğer görsel yoksa, kategori bazlı varsayılan görseller (fallback)
+            const category = product.category?.toLowerCase() || '';
+            if (category.includes('pasta')) return 'https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=400';
+            if (category.includes('şerbetli')) return 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400';
+            if (category.includes('kurabiye')) return 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=400';
+            if (category.includes('ekler')) return 'https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=400';
+            return 'https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=400';
+        }
+
+        // Hata durumunda varsayılan ürünler
+        function loadFallbackProducts() {
+            console.log('⚠️ Varsayılan ürünler yükleniyor...');
+            products = {
+                cakes: [
+                    { id: 1, name: "Çikolatalı Pasta", price: 1200, desc: "Yoğun çikolata lezzeti", image: "https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=400" },
+                    { id: 2, name: "Vanilyalı Pasta", price: 1100, desc: "Klasik vanilya aroması", image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400" }
+                ],
+                serbetli: [
+                    { id: 3, name: "Baklava", price: 45, desc: "Geleneksel baklava", image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400" }
+                ],
+                cookies: [
+                    { id: 4, name: "Çikolatalı Kurabiye", price: 15, desc: "Çikolata parçacıklı", image: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=400" }
+                ],
+                ekler: [
+                    { id: 5, name: "Klasik Ekler", price: 25, desc: "Vanilyalı krema dolgulu", image: "https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=400" }
+                ]
+            };
+            renderProducts(currentCategory);
+        }
+
+        // Ürünleri render et
+        function renderProducts(category) {
+            const grid = document.getElementById('productsGrid');
+            const categoryProducts = products[category] || [];
+
+            if (categoryProducts.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--text-grey);">Bu kategoride ürün bulunmamaktadır.</p>';
+                return;
+            }
+
+            grid.innerHTML = categoryProducts.map((product) => {
+                // Tüm ürünler için modal açılsın
+                const buttonOnClick = `openProductModal(this)`;
+                return `
+                <div class="cake-card" data-id="${product.id || ''}" data-name="${product.name}" data-price="${product.price}" data-image="${product.image}" data-desc="${product.desc}" data-category="${category}">
+                    <div class="cake-image-wrapper">
+                        <img src="${product.image}" alt="${product.name}" class="cake-image" onerror="this.src='https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=400'">
+                    </div>
+                    <div class="cake-info">
+                        <h3 class="cake-name">${product.name}</h3>
+                        <p class="cake-desc">${product.desc}</p>
+                        <p class="cake-price">${product.price}₺</p>
+                        <button class="add-to-cart-btn" onclick="${buttonOnClick}">Sepete Ekle</button>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        // Kategori filtreleme
+        function filterProducts(category) {
+            currentCategory = category;
+
+            // Aktif sekme stilini güncelle
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-category="${category}"]`).classList.add('active');
+
+            // Ürünleri render et
+            renderProducts(category);
+        }
+
+        // Sayfa yüklendiğinde ürünleri veritabanından yükle
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadProductsFromDatabase();
+        });
+    </script>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <span>🎂</span>
+                    <h3>Ünver Pasta&Kafe</h3>
+                </div>
+                <p class="footer-desc">Taze malzemelerle hazırlanan pastalar, şerbetli tatlılar, kurabiyeler ve ekler.
+                    Her bir ürünümüz özenle hazırlanır.</p>
+            </div>
+
+            <div class="footer-section">
+                <h4>Hızlı Linkler</h4>
+                <ul class="footer-links">
+                    <li><a href="index.html">Ana Sayfa</a></li>
+                    <li><a href="siparislerim.html">Siparişlerim</a></li>
+                    <li><a href="hesabim.html">Hesabım</a></li>
+                    <li><a href="sepet.html">Sepetim</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>İletişim</h4>
+                <ul class="footer-contact">
+                    <li>📍 Ferit Selim Paşa Caddesi No: 83 34180 34/İstanbul</li>
+                    <li>📞 +90 212 556 3029</li>
+                    <li>📱 instagram unverpastacafe</li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>Çalışma Saatleri</h4>
+                <ul class="footer-hours">
+                    <li>Hergün</li>
+                    <li>06.00 - 00.00</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2024 Ünver Pasta&Kafe. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

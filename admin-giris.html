@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Girişi | Ünver Pasta&Kafe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .admin-login-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .admin-login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+        
+        .admin-logo {
+            width: 80px;
+            height: 80px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 32px;
+            color: white;
+        }
+        
+        .admin-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .admin-subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .admin-form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .admin-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .admin-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+        
+        .admin-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .admin-btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .admin-btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+        
+        .admin-btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .admin-accounts {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 10px;
+            text-align: left;
+        }
+        
+        .admin-accounts h4 {
+            margin: 0 0 15px 0;
+            color: #2d3748;
+            font-size: 16px;
+        }
+        
+        .admin-account {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .admin-account:last-child {
+            border-bottom: none;
+        }
+        
+        .admin-account-name {
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .admin-account-role {
+            font-size: 14px;
+            color: #718096;
+        }
+        
+        .password-note {
+            margin-top: 15px;
+            padding: 10px;
+            background: #e6fffa;
+            border-left: 4px solid #38b2ac;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #234e52;
+        }
+        
+        .back-link {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .message {
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body class="admin-login-page">
+    <a href="giris.html" class="back-link">← Geri Dön</a>
+    
+    <div class="admin-login-container">
+        <div class="admin-logo">👨‍💼</div>
+        <h1 class="admin-title">Admin Paneli</h1>
+        <p class="admin-subtitle">Yönetici hesabınızla giriş yapın</p>
+        
+        <div id="messageContainer"></div>
+        
+        <div class="admin-form-group">
+            <label class="admin-label" for="adminUser">Kullanıcı Adı</label>
+            <input type="text" id="adminUser" class="admin-input" placeholder="Kullanıcı adınızı girin" autocomplete="off">
+        </div>
+        
+        <div class="admin-form-group">
+            <label class="admin-label" for="adminPass">Şifre</label>
+            <input type="password" id="adminPass" class="admin-input" placeholder="Şifrenizi girin" autocomplete="off">
+        </div>
+        
+        <button type="button" id="loginBtn" class="admin-btn" onclick="performAdminLogin()">
+            Giriş Yap
+        </button>
+        
+        <div class="admin-accounts">
+            <h4>Mevcut Admin Hesapları</h4>
+            <div class="admin-account">
+                <span class="admin-account-name">admin</span>
+                <span class="admin-account-role">Sistem Yöneticisi</span>
+            </div>
+            <div class="admin-account">
+                <span class="admin-account-name">mudur</span>
+                <span class="admin-account-role">Ahmet Yılmaz (Mağaza Müdürü)</span>
+            </div>
+            <div class="admin-account">
+                <span class="admin-account-name">kasiyer</span>
+                <span class="admin-account-role">Ayşe Demir (Kasa Sorumlusu)</span>
+            </div>
+            <div class="admin-account">
+                <span class="admin-account-name">depo</span>
+                <span class="admin-account-role">Mehmet Öz (Depo Sorumlusu)</span>
+            </div>
+            <div class="password-note">
+                <strong>Tüm hesaplar için şifre:</strong> 12345
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showMessage(text, type = 'info') {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = `<div class="message ${type}">${text}</div>`;
+            
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+        
+        async function performAdminLogin() {
+            const username = document.getElementById('adminUser').value.trim();
+            const password = document.getElementById('adminPass').value;
+            const loginBtn = document.getElementById('loginBtn');
+            
+            // Basit validasyon
+            if (!username || !password) {
+                showMessage('Lütfen kullanıcı adı ve şifre girin', 'error');
+                return;
+            }
+            
+            // Loading state
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Giriş yapılıyor...';
+            
+            try {
+                console.log('🔐 Admin giriş denemesi:', username);
+                
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        email: username,
+                        password: password
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const result = await response.json();
+                console.log('✅ Admin giriş sonucu:', result);
+                
+                if (result.success && result.role === 'admin') {
+                    showMessage('Admin girişi başarılı! Yönlendiriliyor...', 'success');
+                    
+                    setTimeout(() => {
+                        window.location.href = '/adminPanel';
+                    }, 1500);
+                } else {
+                    showMessage(result.message || 'Kullanıcı adı veya şifre hatalı', 'error');
+                }
+                
+            } catch (error) {
+                console.error('❌ Admin giriş hatası:', error);
+                showMessage('Giriş sırasında bir hata oluştu: ' + error.message, 'error');
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Giriş Yap';
+            }
+        }
+        
+        // Enter tuşu desteği
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performAdminLogin();
+            }
+        });
+        
+        // Sayfa yüklendiğinde kullanıcı adı alanına focus ver
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('adminUser').focus();
+        });
+    </script>
+</body>
+</html>

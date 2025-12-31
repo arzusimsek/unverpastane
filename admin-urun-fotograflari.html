@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ürün Fotoğrafları | Ünver Pasta&Kafe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body class="bg-gray-50">
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="admin-anasayfa.html">
+                <div class="text-logo" style="text-align: center; line-height: 1.2;">
+                    <div style="font-size: 10px; color: #D97706; margin-bottom: 2px;">🎂 KURULUŞ 1960</div>
+                    <div style="font-size: 28px; font-weight: bold; color: #D97706; text-transform: lowercase;">ünver</div>
+                    <div style="font-size: 14px; color: #000; margin-top: -2px;">pasta <span style="color: #D97706;">V</span> cafe <span style="font-size: 10px;">®</span></div>
+                </div>
+            </a>
+        </div>
+        <div class="nav-right">
+            <a href="admin-anasayfa.html" class="nav-link">Ana Sayfa</a>
+            <a href="admin-siparisler.html" class="nav-link">Siparişler</a>
+            <a href="admin-stok.html" class="nav-link">Stok</a>
+            <a href="admin-kafe-satislari.html" class="nav-link">Kafe Satışları</a>
+            <a href="admin-urun-fotograflari.html" class="nav-link admin-nav-active">Ürün Fotoğrafları</a>
+            <a href="admin-raporlar.html" class="nav-link">Raporlar</a>
+            <button onclick="adminLogout()" class="logout-btn-admin">Çıkış Yap</button>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold mb-8">📸 Ürün Fotoğrafları</h1>
+
+        <!-- Fotoğraf Yükleme -->
+        <div class="bg-white rounded-lg shadow p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4">Yeni Fotoğraf Yükle</h2>
+            <form id="uploadForm" enctype="multipart/form-data">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Ürün Seç</label>
+                        <select id="productSelect" class="w-full px-3 py-2 border rounded-lg">
+                            <option value="">Ürün seçin...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Fotoğraf Seç</label>
+                        <input type="file" id="imageFile" accept="image/*" class="w-full px-3 py-2 border rounded-lg">
+                    </div>
+                </div>
+                <button type="submit" class="mt-4 px-6 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600">
+                    📤 Fotoğrafı Yükle
+                </button>
+            </form>
+        </div>
+
+        <!-- Mevcut Ürün Fotoğrafları -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-semibold mb-4">Mevcut Ürün Fotoğrafları</h2>
+            <div id="productGrid" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- Ürünler JavaScript ile yüklenecek -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProducts();
+            loadProductGrid();
+        });
+
+        // Ürünleri yükle
+        async function loadProducts() {
+            try {
+                const response = await fetch('/api/products/all');
+                const data = await response.json();
+                
+                const select = document.getElementById('productSelect');
+                select.innerHTML = '<option value="">Ürün seçin...</option>';
+                
+                if (data.success && data.products) {
+                    data.products.forEach(product => {
+                        const option = document.createElement('option');
+                        option.value = product.id;
+                        option.textContent = `${product.name} (${product.category})`;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Ürünler yüklenirken hata:', error);
+            }
+        }
+
+        // Ürün grid'ini yükle
+        async function loadProductGrid() {
+            try {
+                const response = await fetch('/api/products/all');
+                const data = await response.json();
+                
+                const grid = document.getElementById('productGrid');
+                grid.innerHTML = '';
+                
+                if (data.success && data.products) {
+                    data.products.forEach(product => {
+                        const imageUrl = product.image || 'https://via.placeholder.com/200x150?text=Fotoğraf+Yok';
+                        
+                        const card = document.createElement('div');
+                        card.className = 'border rounded-lg p-4';
+                        card.innerHTML = `
+                            <img src="${imageUrl}" alt="${product.name}" class="w-full h-32 object-cover rounded mb-2">
+                            <h3 class="font-semibold text-sm">${product.name}</h3>
+                            <p class="text-xs text-gray-600">${product.category}</p>
+                            <button onclick="changeImage(${product.id})" class="mt-2 px-3 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600">
+                                Fotoğraf Değiştir
+                            </button>
+                        `;
+                        grid.appendChild(card);
+                    });
+                }
+            } catch (error) {
+                console.error('Ürün grid yüklenirken hata:', error);
+            }
+        }
+
+        // Fotoğraf yükleme
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const productId = document.getElementById('productSelect').value;
+            const imageFile = document.getElementById('imageFile').files[0];
+            
+            if (!productId || !imageFile) {
+                alert('Lütfen ürün ve fotoğraf seçin!');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('productId', productId);
+            formData.append('image', imageFile);
+            
+            try {
+                const response = await fetch('/api/products/upload-image', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Fotoğraf başarıyla yüklendi!');
+                    loadProductGrid();
+                    document.getElementById('uploadForm').reset();
+                } else {
+                    alert('Hata: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Yükleme hatası:', error);
+                alert('Fotoğraf yüklenirken hata oluştu!');
+            }
+        });
+
+        // Fotoğraf değiştir
+        function changeImage(productId) {
+            document.getElementById('productSelect').value = productId;
+            document.getElementById('imageFile').click();
+        }
+    </script>
+    <script src="/api.js"></script>
+    <script src="/script.js"></script>
+    <script src="/fix_system.js"></script>
+    <script src="/admin_fix.js"></script>
+</body>
+</html>

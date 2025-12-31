@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetim Paneli - Kafe Satışları | Ünver Pasta&Kafe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        :root {
+            --background: #ffffff;
+            --foreground: oklch(0.145 0 0);
+            --card: #ffffff;
+            --primary: #030213;
+            --primary-foreground: #ffffff;
+            --secondary: oklch(0.95 0.0058 264.53);
+            --secondary-foreground: #030213;
+            --muted: #ececf0;
+            --muted-foreground: #717182;
+            --accent: #e9ebef;
+            --accent-foreground: #030213;
+            --destructive: #d4183d;
+            --destructive-foreground: #ffffff;
+            --border: rgba(0, 0, 0, 0.1);
+            --input-background: #f3f3f5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--foreground);
+        }
+    </style>
+</head>
+
+<body class="bg-background">
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="admin-anasayfa.html">
+                <img src="/logo.jpeg" alt="Ünver Pasta&Kafe Admin" class="logo-image"
+                    style="height: 60px; width: auto;">
+            </a>
+        </div>
+        <div class="nav-right">
+            <a href="admin-anasayfa.html" class="nav-link">Ana Sayfa</a>
+            <a href="admin-siparisler.html" class="nav-link">Siparişler</a>
+            <a href="admin-stok.html" class="nav-link">Stok</a>
+            <a href="admin-kafe-satislari.html" class="nav-link admin-nav-active">Kafe Satışları</a>
+            <a href="admin-maliyetler.html" class="nav-link">Maliyetler</a>
+
+            <a href="admin-raporlar.html" class="nav-link">Raporlar</a>
+            <button onclick="adminLogout()" class="logout-btn-admin">Çıkış Yap</button>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- BAŞLIK -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">☕ Kafe Satışları</h1>
+            <p class="text-gray-600 mt-2">Günlük kafe satışlarını yönetin ve takip edin</p>
+        </div>
+
+        <!-- İSTATİSTİKLER -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-2xl shadow border border-gray-200 p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-blue-100 rounded-full">
+                        <span class="text-2xl">📊</span>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Günlük Satış</p>
+                        <p class="text-2xl font-bold text-gray-900" id="totalSales">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow border border-gray-200 p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-green-100 rounded-full">
+                        <span class="text-2xl">💰</span>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Günlük Ciro</p>
+                        <p class="text-2xl font-bold text-gray-900" id="dailyRevenue">0 ₺</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow border border-gray-200 p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-orange-100 rounded-full">
+                        <span class="text-2xl">⚠️</span>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Düşük Stok</p>
+                        <p class="text-2xl font-bold text-gray-900" id="lowStock">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow border border-gray-200 p-6">
+                <div class="flex items-center">
+                    <div class="p-3 bg-red-100 rounded-full">
+                        <span class="text-2xl">❌</span>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Tükenen</p>
+                        <p class="text-2xl font-bold text-gray-900" id="outOfStock">0</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- YENİ SATIŞ BÖLÜMÜ -->
+        <div class="bg-white rounded-2xl shadow border border-gray-200 p-6 mb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">💰 Yeni Satış</h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Ürün Seçimi -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Ürün Seçin</label>
+                    <select id="productSelect"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                        <option value="">Ürün seçin...</option>
+                    </select>
+                </div>
+
+                <!-- Miktar -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Miktar</label>
+                    <input type="number" id="quantityInput" min="1" value="1"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                </div>
+            </div>
+
+            <!-- Satış Butonu -->
+            <div class="mt-6">
+                <button id="salesButton"
+                    class="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors">
+                    💰 Satış Yap
+                </button>
+            </div>
+        </div>
+
+        <!-- KAFE ÜRÜNLERİ LİSTESİ -->
+        <div class="bg-white rounded-2xl shadow border border-gray-200 p-6 mb-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-6">Kafe Ürünleri</h2>
+
+            <!-- Kategoriler -->
+            <div class="flex flex-wrap gap-3 mb-6">
+                <button onclick="showCafeCategory('all', this)"
+                    class="px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 font-medium">
+                    📋 Tüm Ürünler
+                </button>
+                <button onclick="showCafeCategory('pasta', this)"
+                    class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium">
+                    🍰 Klasik Pastalar
+                </button>
+                <button onclick="showCafeCategory('sutlu', this)"
+                    class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium">
+                    🥛 Sütlü Tatlılar
+                </button>
+                <button onclick="showCafeCategory('icecek', this)"
+                    class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium">
+                    🥤 İçecekler
+                </button>
+                <button onclick="showCafeCategory('serbetli', this)"
+                    class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium">
+                    🍯 Şerbetli Tatlılar
+                </button>
+                <button onclick="showCafeCategory('ekler', this)"
+                    class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium">
+                    🧁 Ekler
+                </button>
+                <button onclick="showCafeCategory('kurabiye', this)"
+                    class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium">
+                    🍪 Kurabiyeler
+                </button>
+            </div>
+
+            <!-- Ürün Listesi -->
+            <div id="cafeProductsList" class="space-y-3">
+                <!-- Ürünler JavaScript ile doldurulacak -->
+            </div>
+        </div>
+
+
+    </div>
+
+    <script>
+        let cafeProducts = {};
+        let dailyStock = [];
+        let currentCategory = 'all';
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🚀 Kafe satış sistemi başlatılıyor...');
+
+            try {
+                // Önce ürünleri yükle
+                await initializeCafeProducts();
+
+                // Ürünler yüklendikten sonra diğer işlemleri yap
+                if (dailyStock.length > 0) {
+                    loadStats();
+                    showCafeCategory('all');
+                    loadProductSelect();
+
+                    console.log('✅ Sistem başarıyla başlatıldı');
+                } else {
+                    console.warn('⚠️ Hiç ürün yüklenemedi!');
+                    const container = document.getElementById('cafeProductsList');
+                    if (container) {
+                        container.innerHTML = `
+                            <div class="text-center py-8">
+                                <p class="text-red-600 font-semibold mb-2">⚠️ Ürün bulunamadı</p>
+                                <p class="text-gray-600 text-sm mb-4">Veritabanında kafe kategorilerinde ürün bulunamadı.</p>
+                                <p class="text-gray-500 text-xs">Kontrol edilecek kategoriler:</p>
+                                <ul class="text-gray-500 text-xs mt-2 list-disc list-inside">
+                                    <li>Klasik Pastalar</li>
+                                    <li>Sütlü Tatlılar</li>
+                                    <li>İçecekler</li>
+                                    <li>Şerbetli Tatlılar</li>
+                                    <li>Ekler</li>
+                                    <li>Kurabiyeler</li>
+                                </ul>
+                                <button onclick="location.reload()" class="mt-4 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600">
+                                    Sayfayı Yenile
+                                </button>
+                            </div>
+                        `;
+                    }
+                }
+
+                // Satış butonuna event listener ekle
+                const salesButton = document.getElementById('salesButton');
+                if (salesButton) {
+                    // Önce eski listener'ı temizle (varsa)
+                    salesButton.removeEventListener('click', performSale);
+                    // Yeni listener ekle
+                    salesButton.addEventListener('click', performSale);
+                }
+            } catch (error) {
+                console.error('❌ Başlatma hatası:', error);
+            }
+        });
+
+        // Kafe ürünlerini yükle
+        async function initializeCafeProducts() {
+            try {
+                // kafe_gunluk_stok tablosundan stok bilgileriyle birlikte ürünleri çek
+                const response = await fetch('/api/kafe/urunler', {
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                console.log('📦 API\'den gelen veri:', data);
+                console.log(`📦 Toplam ${data.urunler?.length || 0} ürün geldi`);
+
+                if (data.success && data.urunler) {
+                    // Ürünleri kategorilere ayır (API'den gelen veriler zaten stok bilgisiyle birlikte)
+                    let productIndex = 0;
+                    const categorizeProduct = (product) => {
+                        const category = (product.category || '').toLowerCase().trim();
+
+                        // Debug için sadece ilk 10 ürünü logla
+                        if (productIndex < 10) {
+                            console.log(`🔍 Ürün: ${product.name}, Kategori: "${product.category}" -> "${category}"`);
+                        }
+                        productIndex++;
+
+                        // Kategorileri belirle - veritabanındaki gerçek kategori isimlerine göre
+                        // Klasik Pastalar - SADECE "klasik pasta" kategorisindeki ürünler
+                        // Diğer pasta türleri (doğum günü, düğün, nişan, figürlü vb.) hariç tutulacak
+                        if (category.includes('klasik') && category.includes('pasta') &&
+                            !category.includes('doğum') && !category.includes('dogum') &&
+                            !category.includes('düğün') && !category.includes('dugun') &&
+                            !category.includes('nişan') && !category.includes('nisan') &&
+                            !category.includes('figür') && !category.includes('figur') &&
+                            !category.includes('özel') && !category.includes('ozel')) {
+                            return 'pasta';
+                        }
+                        // Sütlü Tatlılar - daha esnek eşleştirme
+                        else if (category.includes('sütlü') || category.includes('sutlu') || category.includes('sütlu tatlı') || category.includes('sutlu tatli')) {
+                            return 'sutlu';
+                        }
+                        // İçecekler - daha esnek eşleştirme
+                        else if (category.includes('içecek') || category.includes('icecek') || category.includes('drink') || category.includes('beverage')) {
+                            return 'icecek';
+                        }
+                        // Şerbetli Tatlılar
+                        else if (category.includes('şerbetli') || category.includes('serbetli')) {
+                            return 'serbetli';
+                        }
+                        // Ekler
+                        else if (category.includes('ekler') && !category.includes('börek') && !category.includes('borek')) {
+                            return 'ekler';
+                        }
+                        // Kurabiye
+                        else if (category.includes('kurabiye')) {
+                            return 'kurabiye';
+                        } else {
+                            // Eşleşmeyen kategorileri logla (sadece ilk 5 ürün)
+                            if (productIndex <= 5) {
+                                console.warn(`⚠️ Eşleşmeyen kategori: "${product.category}" (Ürün: ${product.name})`);
+                            }
+                            return null; // Diğer kategoriler dahil edilmeyecek
+                        }
+                    };
+
+                    // Kategorilere ayır (sadece belirtilen kategoriler)
+                    // Önce her ürünü kategorize et ve sonuçları sakla
+                    const categorizedProducts = data.urunler.map(product => {
+                        const category = categorizeProduct(product);
+                        return { product, category };
+                    });
+
+                    cafeProducts = {
+                        pasta: categorizedProducts.filter(p => p.category === 'pasta').map(p => p.product),
+                        sutlu: categorizedProducts.filter(p => p.category === 'sutlu').map(p => p.product),
+                        icecek: categorizedProducts.filter(p => p.category === 'icecek').map(p => p.product),
+                        serbetli: categorizedProducts.filter(p => p.category === 'serbetli').map(p => p.product),
+                        ekler: categorizedProducts.filter(p => p.category === 'ekler').map(p => p.product),
+                        kurabiye: categorizedProducts.filter(p => p.category === 'kurabiye').map(p => p.product)
+                    };
+
+                    // Debug: Kategorilere göre ürün sayılarını göster
+                    console.log('📊 Kategori bazlı ürün sayıları:');
+                    console.log(`   🍰 Klasik Pastalar: ${cafeProducts.pasta.length}`);
+                    console.log(`   🥛 Sütlü Tatlılar: ${cafeProducts.sutlu.length}`);
+                    console.log(`   🥤 İçecekler: ${cafeProducts.icecek.length}`);
+                    console.log(`   🍯 Şerbetli Tatlılar: ${cafeProducts.serbetli.length}`);
+                    console.log(`   🧁 Ekler: ${cafeProducts.ekler.length}`);
+                    console.log(`   🍪 Kurabiyeler: ${cafeProducts.kurabiye.length}`);
+
+                    // Eğer hiç ürün yoksa veya bazı kategoriler boşsa, tüm kategorileri göster
+                    const totalProducts = Object.values(cafeProducts).reduce((sum, arr) => sum + arr.length, 0);
+                    if (totalProducts === 0) {
+                        console.warn('⚠️ Hiç ürün bulunamadı! Tüm ürünlerin kategorilerini gösteriyorum:');
+                        const allCategories = [...new Set(data.urunler.map(p => p.category).filter(c => c))];
+                        allCategories.forEach(cat => {
+                            console.log(`   - "${cat}": ${data.urunler.filter(p => p.category === cat).length} ürün`);
+                        });
+                        console.warn('💡 Kategori eşleştirmesi için categorizeProduct fonksiyonunu kontrol edin!');
+                        console.warn('💡 Veritabanındaki kategori isimleri:', allCategories);
+
+                        // Eğer hiç ürün eşleşmezse, tüm ürünleri "all" kategorisinde göster
+                        console.warn('⚠️ Hiçbir ürün kategori eşleştirmesinden geçemedi. Tüm ürünler "Tüm Ürünler" kategorisinde gösterilecek.');
+                        cafeProducts.pasta = data.urunler; // Tüm ürünleri pasta kategorisine ekle (geçici çözüm)
+                    } else {
+                        // Kategori eşleştirmesi başarılı ama bazı kategoriler boş olabilir
+                        console.log('📋 Kategori eşleştirme sonuçları:');
+                        Object.keys(cafeProducts).forEach(key => {
+                            if (cafeProducts[key].length === 0) {
+                                console.warn(`   ⚠️ "${key}" kategorisinde ürün bulunamadı`);
+                            } else {
+                                console.log(`   ✅ "${key}" kategorisinde ${cafeProducts[key].length} ürün bulundu`);
+                            }
+                        });
+                    }
+
+                    // Tüm kafe ürünlerini dailyStock'a ekle (API'den gelen veriler zaten stok ve fiyat bilgisiyle birlikte)
+                    const allKafeProducts = [
+                        ...cafeProducts.pasta,
+                        ...cafeProducts.sutlu,
+                        ...cafeProducts.icecek,
+                        ...cafeProducts.serbetli,
+                        ...cafeProducts.ekler,
+                        ...cafeProducts.kurabiye
+                    ];
+
+                    // Eğer hala hiç ürün yoksa, tüm ürünleri ekle (fallback)
+                    if (allKafeProducts.length === 0 && data.urunler.length > 0) {
+                        console.warn('⚠️ Kategori eşleştirmesi başarısız oldu. Tüm ürünler ekleniyor...');
+                        // Tüm ürünleri ekle ama kategorilerini koru
+                        dailyStock = data.urunler.map(product => {
+                            return {
+                                id: product.id,
+                                name: product.name,
+                                category: product.category,
+                                price: product.price || 0,
+                                stock: product.stock || 0,
+                                sold: product.sold || 0,
+                                initial_stock: product.initial_stock || product.stock || 0
+                            };
+                        });
+                        // Tüm ürünleri "all" kategorisinde göster
+                        cafeProducts.pasta = data.urunler;
+                        cafeProducts.sutlu = [];
+                        cafeProducts.icecek = [];
+                        cafeProducts.serbetli = [];
+                        cafeProducts.ekler = [];
+                        cafeProducts.kurabiye = [];
+                    }
+
+                    // API'den gelen verileri dailyStock formatına çevir (eğer dailyStock henüz doldurulmadıysa)
+                    if (dailyStock.length === 0 && allKafeProducts.length > 0) {
+                        dailyStock = allKafeProducts.map(product => {
+                            return {
+                                id: product.id,
+                                name: product.name,
+                                category: product.category,
+                                price: product.price || 0,
+                                stock: product.stock || 0, // kafe_gunluk_stok tablosundan gelen stok
+                                sold: product.sold || 0,   // Bugünkü satış miktarı
+                                initial_stock: product.initial_stock || product.stock || 0
+                            };
+                        });
+                    }
+
+                    console.log(`✅ ${dailyStock.length} kafe ürünü yüklendi`);
+                    console.log(`🍰 ${cafeProducts.pasta.length} klasik pasta`);
+                    console.log(`🥛 ${cafeProducts.sutlu.length} sütlü tatlı`);
+                    console.log(`🥤 ${cafeProducts.icecek.length} içecek`);
+                    console.log(`🍯 ${cafeProducts.serbetli.length} şerbetli tatlı`);
+                    console.log(`🧁 ${cafeProducts.ekler.length} ekler`);
+                    console.log(`🍪 ${cafeProducts.kurabiye.length} kurabiye`);
+                } else {
+                    throw new Error('Ürün verisi alınamadı');
+                }
+
+            } catch (error) {
+                console.error('❌ Ürün yükleme hatası:', error);
+                console.error('❌ Hata detayı:', error.message);
+                console.error('❌ Stack trace:', error.stack);
+                cafeProducts = { pasta: [], sutlu: [], icecek: [], serbetli: [], ekler: [], kurabiye: [] };
+                dailyStock = [];
+
+                // Kullanıcıya hata mesajı göster
+                const container = document.getElementById('cafeProductsList');
+                if (container) {
+                    container.innerHTML = `
+                        <div class="text-center py-8">
+                            <p class="text-red-600 font-semibold mb-2">❌ Ürünler yüklenirken hata oluştu</p>
+                            <p class="text-gray-600 text-sm">${error.message}</p>
+                            <button onclick="location.reload()" class="mt-4 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600">
+                                Sayfayı Yenile
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // İstatistikleri yükle
+        async function loadStats() {
+            try {
+                // Frontend verilerinden istatistik hesapla
+                const totalSold = dailyStock.reduce((sum, product) => sum + (product.sold || 0), 0);
+                const totalRevenue = dailyStock.reduce((sum, product) => sum + ((product.sold || 0) * product.price), 0);
+                const lowStockCount = dailyStock.filter(product => product.stock < 10).length;
+                const outOfStockCount = dailyStock.filter(product => product.stock === 0).length;
+
+                document.getElementById('totalSales').textContent = totalSold;
+                document.getElementById('dailyRevenue').textContent = totalRevenue.toLocaleString() + ' ₺';
+                document.getElementById('lowStock').textContent = lowStockCount;
+                document.getElementById('outOfStock').textContent = outOfStockCount;
+
+                console.log('📊 İstatistikler güncellendi');
+            } catch (error) {
+                console.error('❌ İstatistik hesaplama hatası:', error);
+            }
+        }
+
+        // Kategori göster
+        function showCafeCategory(category, clickedButton = null) {
+            currentCategory = category;
+
+            // Buton stillerini güncelle
+            document.querySelectorAll('button[onclick^="showCafeCategory"]').forEach(btn => {
+                btn.className = 'px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium';
+            });
+
+            if (clickedButton) {
+                clickedButton.className = 'px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 font-medium';
+            }
+
+            renderCafeProducts();
+        }
+
+        // Kafe ürünlerini render et
+        function renderCafeProducts() {
+            const container = document.getElementById('cafeProductsList');
+            let products = [];
+
+            if (currentCategory === 'all') {
+                // Tüm kategorilerdeki ürünleri birleştir
+                products = [
+                    ...cafeProducts.pasta,
+                    ...cafeProducts.sutlu,
+                    ...cafeProducts.icecek,
+                    ...cafeProducts.serbetli,
+                    ...cafeProducts.ekler,
+                    ...cafeProducts.kurabiye
+                ];
+            } else {
+                products = cafeProducts[currentCategory] || [];
+            }
+
+            console.log(`🎨 Render ediliyor: ${currentCategory} kategorisi, ${products.length} ürün`);
+
+            if (products.length === 0) {
+                const categoryNames = {
+                    'all': 'Tüm Kategoriler',
+                    'pasta': 'Klasik Pastalar',
+                    'sutlu': 'Sütlü Tatlılar',
+                    'icecek': 'İçecekler',
+                    'serbetli': 'Şerbetli Tatlılar',
+                    'ekler': 'Ekler',
+                    'kurabiye': 'Kurabiyeler'
+                };
+                const categoryName = categoryNames[currentCategory] || currentCategory;
+
+                container.innerHTML = `
+                    <div class="text-center py-8">
+                        <p class="text-gray-500 mb-2">${categoryName} kategorisinde ürün bulunmuyor</p>
+                        <p class="text-gray-400 text-sm">Veritabanında bu kategoride ürün olmayabilir veya kategori eşleştirmesi yapılamamış olabilir</p>
+                        <p class="text-gray-400 text-xs mt-2">Konsolu kontrol ederek ürün kategorilerini görebilirsiniz</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = products.map(product => {
+                // dailyStock'tan stok bilgisini al
+                const stockInfo = dailyStock.find(p => p.id === product.id);
+                const stock = stockInfo?.stock || product.stock || 0;
+                const sold = stockInfo?.sold || product.sold || 0;
+                const price = stockInfo?.price || product.price || 0;
+
+                const stockPercentage = (stock / 50) * 100;
+                const stockColor = stock === 0 ? 'bg-red-500' : stock < 10 ? 'bg-orange-500' : 'bg-green-500';
+
+                return `
+                    <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-900">${product.name || 'Ürün Adı'}</h4>
+                            <p class="text-xs text-gray-500 mt-1">Kategori: ${product.category || 'Belirtilmemiş'}</p>
+                            <div class="flex items-center space-x-4 mt-2">
+                                <span class="text-sm text-gray-600">Stok: ${stock}</span>
+                                <span class="text-sm text-gray-600">Satılan: ${sold}</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                <div class="${stockColor} h-2 rounded-full transition-all" style="width: ${Math.max(stockPercentage, 5)}%"></div>
+                            </div>
+                            <div class="flex items-center space-x-2 mt-3">
+                                <label class="text-xs text-gray-600">Stok Güncelle:</label>
+                                <input 
+                                    type="number" 
+                                    id="stockInput_${product.id}" 
+                                    value="${stock}" 
+                                    min="0" 
+                                    step="1"
+                                    class="w-20 px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                    onchange="updateProductStock(${product.id})"
+                                />
+                                <button 
+                                    onclick="updateProductStock(${product.id})"
+                                    class="px-3 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                                >
+                                    Kaydet
+                                </button>
+                            </div>
+                        </div>
+                        <div class="text-right ml-4">
+                            <p class="text-lg font-bold text-gray-900">${price.toFixed(2)} ₺</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Ürün seçim listesini yükle
+        function loadProductSelect() {
+            const select = document.getElementById('productSelect');
+
+            if (dailyStock.length === 0) {
+                select.innerHTML = '<option value="">Ürün bulunamadı...</option>';
+                return;
+            }
+
+            const options = ['<option value="">Ürün seçin...</option>'];
+            dailyStock.forEach(product => {
+                const stockInfo = product.stock > 0 ? `(${product.stock} kalan)` : '(Tükendi)';
+                options.push(`<option value="${product.id}" ${product.stock === 0 ? 'disabled' : ''}>${product.name} - ${product.price} ₺ ${stockInfo}</option>`);
+            });
+
+            select.innerHTML = options.join('');
+        }
+
+        // Stok güncelleme fonksiyonu
+        async function updateProductStock(productId) {
+            const input = document.getElementById(`stockInput_${productId}`);
+            const newStock = parseInt(input.value);
+
+            if (isNaN(newStock) || newStock < 0) {
+                alert('Lütfen geçerli bir stok miktarı girin!');
+                input.value = dailyStock.find(p => p.id === productId)?.stock || 0;
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/kafe/stok/guncelle', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        urun_id: productId,
+                        stok_miktari: newStock
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(`✅ Stok başarıyla güncellendi: ${newStock}`);
+                    // Sayfayı yenile
+                    setTimeout(() => {
+                        location.reload();
+                    }, 500);
+                } else {
+                    alert('❌ Stok güncellenirken hata oluştu: ' + (data.message || 'Bilinmeyen hata'));
+                    input.value = dailyStock.find(p => p.id === productId)?.stock || 0;
+                }
+            } catch (error) {
+                console.error('❌ Stok güncelleme hatası:', error);
+                alert('❌ Stok güncellenirken bir hata oluştu!');
+                input.value = dailyStock.find(p => p.id === productId)?.stock || 0;
+            }
+        }
+
+        // Satış yap
+        async function performSale() {
+            try {
+                // Butonu devre dışı bırak (çift tıklamayı önle)
+                const salesButton = document.getElementById('salesButton');
+                if (salesButton.dataset.processing === 'true') {
+                    return; // Zaten işlem devam ediyor
+                }
+                salesButton.dataset.processing = 'true';
+                salesButton.disabled = true;
+                salesButton.classList.add('opacity-50', 'cursor-not-allowed');
+                const originalText = salesButton.textContent;
+                salesButton.textContent = '⏳ İşleniyor...';
+
+                console.log('🛒 Satış işlemi başlatılıyor...');
+
+                const productId = parseInt(document.getElementById('productSelect').value);
+                const quantity = parseInt(document.getElementById('quantityInput').value);
+
+                if (!productId || !quantity) {
+                    alert('Lütfen ürün ve miktar seçin!');
+                    // Butonu tekrar aktif et
+                    salesButton.disabled = false;
+                    salesButton.textContent = '💰 Satış Yap';
+                    return;
+                }
+
+                const product = dailyStock.find(p => p.id === productId);
+                if (!product) {
+                    alert('Ürün bulunamadı!');
+                    // Butonu tekrar aktif et
+                    salesButton.disabled = false;
+                    salesButton.textContent = '💰 Satış Yap';
+                    return;
+                }
+
+                if (product.stock < quantity) {
+                    alert('Yetersiz stok!');
+                    // Butonu tekrar aktif et
+                    salesButton.disabled = false;
+                    salesButton.textContent = '💰 Satış Yap';
+                    return;
+                }
+
+                const response = await fetch('/api/kafe/satis', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        urun_id: productId,
+                        miktar: quantity,
+                        satis_fiyati: product.price,
+                        aciklama: `Kafe satışı - ${product.name}`
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    let message = `✅ ${quantity} adet ${product.name} satışı yapıldı!\n💰 Toplam: ${data.toplam_tutar}₺`;
+
+                    if (data.stok_dusuruldu) {
+                        message += '\n📦 Stoklar güncellendi';
+                    }
+
+                    if (data.stok_uyarilari && data.stok_uyarilari.length > 0) {
+                        message += `\n⚠️ ${data.stok_uyarilari.length} stok uyarısı`;
+                    }
+
+                    alert(message);
+
+                    // Formu temizle
+                    document.getElementById('productSelect').value = '';
+                    document.getElementById('quantityInput').value = '1';
+
+                    // Sayfayı yenile
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1000);
+
+                } else {
+                    alert('❌ Satış başarısız: ' + data.message);
+                    // Butonu tekrar aktif et
+                    salesButton.dataset.processing = 'false';
+                    salesButton.disabled = false;
+                    salesButton.classList.remove('opacity-50', 'cursor-not-allowed');
+                    salesButton.textContent = '💰 Satış Yap';
+                }
+
+            } catch (error) {
+                console.error('❌ Satış hatası:', error);
+                alert('❌ Satış yapılamadı: ' + error.message);
+                // Butonu tekrar aktif et
+                salesButton.dataset.processing = 'false';
+                salesButton.disabled = false;
+                salesButton.classList.remove('opacity-50', 'cursor-not-allowed');
+                salesButton.textContent = '💰 Satış Yap';
+            }
+        }
+
+
+
+        // Admin çıkış
+        function adminLogout() {
+            if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+                localStorage.removeItem('adminToken');
+                window.location.href = 'giris.html';
+            }
+        }
+    </script>
+
+    <script src="/api.js"></script>
+    <script src="/script.js"></script>
+    <script src="/fix_system.js"></script>
+    <script src="/admin_fix.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetim Paneli - Raporlar | Ünver Pasta&Kafe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --background: #ffffff;
+            --foreground: oklch(0.145 0 0);
+            --card: #ffffff;
+            --primary: #030213;
+            --primary-foreground: #ffffff;
+            --secondary: oklch(0.95 0.0058 264.53);
+            --secondary-foreground: #030213;
+            --muted: #ececf0;
+            --muted-foreground: #717182;
+            --accent: #e9ebef;
+            --accent-foreground: #030213;
+            --destructive: #d4183d;
+            --destructive-foreground: #ffffff;
+            --border: rgba(0, 0, 0, 0.1);
+            --input-background: #f3f3f5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--foreground);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        background: 'var(--background)',
+                        foreground: 'var(--foreground)',
+                        card: 'var(--card)',
+                        primary: {
+                            DEFAULT: 'var(--primary)',
+                            foreground: 'var(--primary-foreground)'
+                        },
+                        secondary: {
+                            DEFAULT: 'var(--secondary)',
+                            foreground: 'var(--secondary-foreground)'
+                        },
+                        muted: {
+                            DEFAULT: 'var(--muted)',
+                            foreground: 'var(--muted-foreground)'
+                        },
+                        accent: {
+                            DEFAULT: 'var(--accent)',
+                            foreground: 'var(--accent-foreground)'
+                        },
+                        destructive: {
+                            DEFAULT: 'var(--destructive)',
+                            foreground: 'var(--destructive-foreground)'
+                        },
+                        border: 'var(--border)'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-background">
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="admin-anasayfa.html">
+                <img src="/logo.jpeg" alt="Ünver Pasta&Kafe Admin" class="logo-image"
+                    style="height: 60px; width: auto;">
+            </a>
+        </div>
+        <div class="nav-right">
+            <a href="admin-anasayfa.html" class="nav-link">Ana Sayfa</a>
+            <a href="admin-siparisler.html" class="nav-link">Siparişler</a>
+            <a href="admin-stok.html" class="nav-link">Stok</a>
+            <a href="admin-kafe-satislari.html" class="nav-link">Kafe Satışları</a>
+            <a href="admin-maliyetler.html" class="nav-link">Maliyetler</a>
+            <a href="admin-raporlar.html" class="nav-link admin-nav-active">Raporlar</a>
+            <button onclick="adminLogout()" class="logout-btn-admin">Çıkış Yap</button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="mb-4 -ml-2">
+            <h1 class="text-2xl font-bold text-foreground">Raporlar ve Analizler</h1>
+            <p class="mt-1 text-sm text-muted-foreground">Ürün kategorilerine göre detaylı raporlar</p>
+        </div>
+
+        <!-- TABS -->
+        <div class="mb-4 -ml-2">
+            <nav class="flex gap-2">
+                <button onclick="showTab('kafe-satislari')" id="tab-kafe-satislari"
+                    class="tab-button px-4 py-2 text-sm font-medium rounded-full text-white"
+                    style="background-color: #D32474;">
+                    ☕ Kafe Satışları
+                </button>
+                <button onclick="showTab('online-siparisler')" id="tab-online-siparisler"
+                    class="tab-button px-4 py-2 text-sm font-medium rounded-full bg-white text-gray-700 border border-gray-200 hover:bg-gray-50">
+                    🛒 Online Siparişler
+                </button>
+                <button onclick="showTab('analizler')" id="tab-analizler"
+                    class="tab-button px-4 py-2 text-sm font-medium rounded-full bg-white text-gray-700 border border-gray-200 hover:bg-gray-50">
+                    📊 Detaylı Analizler
+                </button>
+            </nav>
+        </div>
+
+        <!-- KAFE SATIŞLARI TAB -->
+        <div id="content-kafe-satislari" class="tab-content">
+            <!-- Üretim Önerileri -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Üretim Azaltma Önerileri -->
+                <div class="bg-red-50 rounded-xl shadow border border-red-200 p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-xl">📉</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-red-800">Üretim Azaltma Önerileri</h3>
+                            <p class="text-sm text-red-600">Stok seviyesi 10'un üzerinde olan ürünler</p>
+                        </div>
+                    </div>
+                    <div id="decreaseProduction" class="space-y-3">
+                        <!-- JavaScript ile doldurulacak -->
+                    </div>
+                </div>
+
+                <!-- Üretim Artırma Önerileri -->
+                <div class="bg-green-50 rounded-xl shadow border border-green-200 p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-xl">📈</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-green-800">Üretim Artırma Önerileri</h3>
+                            <p class="text-sm text-green-600">Stok seviyesi 0 olan ürünler (tükenen)</p>
+                        </div>
+                    </div>
+                    <div id="increaseProduction" class="space-y-3">
+                        <!-- JavaScript ile doldurulacak -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detaylı Ürün Analizi -->
+            <div class="bg-white rounded-xl shadow border border-gray-200 p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Detaylı Ürün Satış Analizi</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-3 px-4 font-semibold text-gray-700">Ürün</th>
+                                <th class="text-center py-3 px-4 font-semibold text-gray-700">Kategori</th>
+                                <th class="text-center py-3 px-4 font-semibold text-gray-700">Başlangıç Stok</th>
+                                <th class="text-center py-3 px-4 font-semibold text-gray-700">Satılan</th>
+                                <th class="text-center py-3 px-4 font-semibold text-gray-700">Kalan</th>
+                                <th class="text-center py-3 px-4 font-semibold text-gray-700">Satış Oranı</th>
+                                <th class="text-center py-3 px-4 font-semibold text-gray-700">Durum</th>
+                                <th class="text-center py-3 px-4 font-semibold text-gray-700">Öneri</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productAnalysisTable">
+                            <!-- JavaScript ile doldurulacak -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ONLİNE SİPARİŞLER TAB -->
+        <div id="content-online-siparisler" class="tab-content hidden">
+            <!-- Online Sipariş Finansal Özet -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <!-- Toplam Maliyet -->
+                <div class="bg-red-50 rounded-xl shadow border border-red-200 p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-xl">💸</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-red-800">Toplam Maliyet</h3>
+                            <p class="text-sm text-red-600">Bu ay</p>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold text-red-900" id="totalOnlineCost">-</div>
+                </div>
+
+                <!-- Toplam Ciro -->
+                <div class="bg-blue-50 rounded-xl shadow border border-blue-200 p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-xl">💰</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-blue-800">Toplam Ciro</h3>
+                            <p class="text-sm text-blue-600">Bu ay</p>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold text-blue-900" id="totalOnlineRevenue">-</div>
+                </div>
+
+                <!-- Toplam Kar -->
+                <div class="bg-green-50 rounded-xl shadow border border-green-200 p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                            <span class="text-xl">📈</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-green-800">Toplam Kar</h3>
+                            <p class="text-sm text-green-600">Bu ay</p>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold text-green-900" id="totalOnlineProfit">-</div>
+                </div>
+            </div>
+
+            <!-- Kategori Bazlı Satış Analizi -->
+            <div class="bg-white rounded-xl shadow border border-gray-200 p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Kategori Bazlı Satış Analizi (Bu Ay)</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-3 px-4 font-semibold text-gray-700">Kategori</th>
+                                <th class="text-center py-3 px-4 font-semibold text-gray-700">Toplam Adet</th>
+                                <th class="text-center py-3 px-4 font-semibold text-gray-700">Toplam Ciro</th>
+                                <th class="text-center py-3 px-4 font-semibold text-gray-700">Oran</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categorySalesTable">
+                            <!-- JavaScript ile doldurulacak -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANALİZLER TAB -->
+        <div id="content-analizler" class="tab-content hidden">
+            <!-- Üst İstatistikler -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                <div class="bg-white p-4 rounded-xl shadow border border-gray-100">
+                    <h3 class="text-sm font-medium text-gray-500 mb-1">Aylık Toplam Ciro</h3>
+                    <p class="text-2xl font-bold text-gray-900" id="stat-monthly-revenue">-</p>
+                    <span class="text-xs text-green-600 font-medium">Bu Ay</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow border border-gray-100">
+                    <h3 class="text-sm font-medium text-gray-500 mb-1">Günlük Ortalama Sipariş</h3>
+                    <p class="text-2xl font-bold text-gray-900" id="stat-daily-avg">-</p>
+                    <span class="text-xs text-blue-600 font-medium">Son 30 Gün</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow border border-gray-100">
+                    <h3 class="text-sm font-medium text-gray-500 mb-1">Aktif Müşteri Sayısı</h3>
+                    <p class="text-2xl font-bold text-gray-900" id="stat-active-customers">-</p>
+                    <span class="text-xs text-purple-600 font-medium">Son 30 Gün</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl shadow border border-gray-100">
+                    <h3 class="text-sm font-medium text-gray-500 mb-1">En Çok Tüketilen</h3>
+                    <p class="text-lg font-bold text-gray-900 truncate" id="stat-top-material">-</p>
+                    <span class="text-xs text-orange-600 font-medium">Malzeme</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Günlük Ciro Trendi -->
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Günlük Ciro Analizi</h3>
+                        <div class="text-sm text-gray-500">Haftanın Günlerine Göre</div>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="dailyRevenueChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Müşteri Trafiği -->
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Müşteri Trafiği</h3>
+                        <div class="text-sm text-gray-500">Son 30 Gün</div>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="customerTrafficChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Stok Kullanımı -->
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">En Çok Tüketilen Malzemeler</h3>
+                        <select id="stockUsageMonth" onchange="updateStockUsageChart()"
+                            class="text-sm border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+                            <!-- JS ile doldurulacak -->
+                        </select>
+                    </div>
+                    <div class="h-80">
+                        <canvas id="stockUsageChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Stok Tükenme Riski -->
+                <div class="bg-white p-6 rounded-xl shadow border border-gray-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Stok & Tüketim İlişkisi</h3>
+                        <div class="text-sm text-gray-500">Kritik Malzemeler</div>
+                    </div>
+                    <div class="h-80 overflow-y-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-50 sticky top-0">
+                                <tr>
+                                    <th scope="col" class="px-4 py-3">Malzeme</th>
+                                    <th scope="col" class="px-4 py-3 text-center">Tüketim (Ay)</th>
+                                    <th scope="col" class="px-4 py-3 text-center">Stok</th>
+                                    <th scope="col" class="px-4 py-3 text-center">Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stockRiskTable">
+                                <!-- JS ile doldurulacak -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let charts = {};
+
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('text-white');
+                btn.style.backgroundColor = '';
+                btn.style.borderColor = '';
+                btn.className = 'tab-button px-4 py-2 text-sm font-medium rounded-full bg-white text-gray-700 border border-gray-200 hover:bg-gray-50';
+            });
+
+            // Show selected tab
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            const button = document.getElementById(`tab-${tabName}`);
+            button.className = 'tab-button px-4 py-2 text-sm font-medium rounded-full text-white';
+            button.style.backgroundColor = '#D32474';
+            button.style.borderColor = '#D32474';
+
+            // Render charts for this tab
+            if (!charts[tabName]) {
+                renderCharts(tabName).catch(error => {
+                    console.error('Grafikler yüklenirken hata:', error);
+                });
+            }
+        }
+
+        async function renderCharts(tabName) {
+            switch (tabName) {
+                case 'kafe-satislari':
+                    loadCafeAnalysis();
+                    break;
+                case 'online-siparisler':
+                    await loadOnlineOrdersAnalysis();
+                    break;
+                default:
+                    break;
+            }
+            charts[tabName] = true;
+        }
+
+        // --- ANALİZLER TABI İÇİN YENİ FONKSİYONLAR ---
+
+        async function loadAnalytics() {
+            try {
+                // Ay seçimi için dropdown'ı doldur
+                const monthSelect = document.getElementById('stockUsageMonth');
+                if (monthSelect && monthSelect.options.length === 0) {
+                    const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+                    const currentMonth = new Date().getMonth();
+                    months.forEach((m, i) => {
+                        const option = document.createElement('option');
+                        option.value = i + 1;
+                        option.text = m;
+                        if (i === currentMonth) option.selected = true;
+                        monthSelect.appendChild(option);
+                    });
+                }
+
+                await Promise.all([
+                    loadDailyRevenueChart(),
+                    loadCustomerTrafficChart(),
+                    loadStockUsageChart()
+                ]);
+            } catch (error) {
+                console.error('Analiz verileri yüklenirken hata:', error);
+            }
+        }
+
+        let revenueChartInst = null;
+        async function loadDailyRevenueChart() {
+            try {
+                const response = await fetch('/api/reports/daily-revenue');
+                const data = await response.json();
+
+                if (!data.success) return;
+
+                // İstatistik kartlarını güncelle
+                const totalRevenue = data.values.reduce((a, b) => a + b, 0);
+                const totalOrders = data.counts.reduce((a, b) => a + b, 0);
+                const avgOrders = totalOrders / 7; // Haftalık ortalama
+
+                // Aylık tahmin (basit projeksiyon) veya backend'den gelen gerçek veri
+                let monthlyRevenueText = '';
+                if (data.totalMonthlyRevenue !== undefined) {
+                    monthlyRevenueText = data.totalMonthlyRevenue.toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' ₺';
+                } else {
+                    // Fallback: Haftalık ortalamayı 4 ile çarp
+                    monthlyRevenueText = (totalRevenue * 4).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' ₺';
+                }
+
+                document.getElementById('stat-monthly-revenue').textContent = monthlyRevenueText;
+                document.getElementById('stat-daily-avg').textContent = Math.round(avgOrders) + ' Adet';
+
+                const ctx = document.getElementById('dailyRevenueChart').getContext('2d');
+                if (revenueChartInst) revenueChartInst.destroy();
+
+                revenueChartInst = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Ciro (₺)',
+                            data: data.values,
+                            backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                            borderColor: 'rgb(59, 130, 246)',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function (value) {
+                                        return value.toLocaleString('tr-TR') + ' ₺';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error('Günlük ciro grafiği hatası:', error);
+            }
+        }
+
+        let customerChartInst = null;
+        async function loadCustomerTrafficChart() {
+            try {
+                const response = await fetch('/api/reports/daily-customers');
+                const data = await response.json();
+
+                if (!data.success) return;
+
+                // Aktif müşteri sayısını güncelle (Backend'den gelen doğru veri)
+                if (data.totalDistinctCustomers !== undefined) {
+                    document.getElementById('stat-active-customers').textContent = data.totalDistinctCustomers;
+                } else {
+                    // Fallback (Eski API dönerse)
+                    document.getElementById('stat-active-customers').textContent = Math.max(...data.customerCounts);
+                }
+
+                const ctx = document.getElementById('customerTrafficChart').getContext('2d');
+                if (customerChartInst) customerChartInst.destroy();
+
+                customerChartInst = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [
+                            {
+                                label: 'Sipariş Sayısı',
+                                data: data.orderCounts,
+                                borderColor: 'rgb(249, 115, 22)',
+                                backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                                tension: 0.3,
+                                fill: true
+                            },
+                            {
+                                label: 'Tekil Müşteri',
+                                data: data.customerCounts,
+                                borderColor: 'rgb(168, 85, 247)',
+                                backgroundColor: 'rgba(168, 85, 247, 0)',
+                                borderDash: [5, 5],
+                                tension: 0.3
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false,
+                        },
+                        plugins: {
+                            legend: { position: 'top' }
+                        },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Müşteri grafiği hatası:', error);
+            }
+        }
+
+        let stockChartInst = null;
+        async function updateStockUsageChart() {
+            await loadStockUsageChart();
+        }
+
+        async function loadStockUsageChart() {
+            try {
+                const month = document.getElementById('stockUsageMonth').value || (new Date().getMonth() + 1);
+                const response = await fetch(`/api/reports/stock-usage?month=${month}`);
+                const data = await response.json();
+
+                if (!data.success) return;
+
+                // En çok tüketilen malzeme istatistiğini güncelle
+                if (data.labels && data.labels.length > 0) {
+                    document.getElementById('stat-top-material').textContent = data.labels[0];
+                }
+
+                // Tabloyu güncelle
+                const tableBody = document.getElementById('stockRiskTable');
+                if (tableBody) {
+                    tableBody.innerHTML = data.labels.slice(0, 10).map((label, i) => {
+                        const usage = data.values[i];
+                        const unit = data.units[i];
+                        // Stok bilgisini simüle ediyoruz (sorguda current stock'u çekmedik, iyileştirilebilir)
+                        // Şimdilik sadece tüketimi gösterelim
+                        return `
+                            <tr class="bg-white border-b hover:bg-gray-50">
+                                <td class="px-4 py-2 font-medium text-gray-900">${label}</td>
+                                <td class="px-4 py-2 text-center text-blue-600 font-semibold">${usage.toLocaleString('tr-TR')} ${unit}</td>
+                                <td class="px-4 py-2 text-center text-gray-500">-</td>
+                                <td class="px-4 py-2 text-center">
+                                    <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">Yüksek Tüketim</span>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                const ctx = document.getElementById('stockUsageChart').getContext('2d');
+                if (stockChartInst) stockChartInst.destroy();
+
+                stockChartInst = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.labels.slice(0, 8), // İlk 8 malzeme
+                        datasets: [{
+                            data: data.values.slice(0, 8),
+                            backgroundColor: [
+                                '#3B82F6', '#EF4444', '#10B981', '#F59E0B',
+                                '#6366F1', '#EC4899', '#8B5CF6', '#14B8A6'
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'right' }
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error('Stok kullanım grafiği hatası:', error);
+            }
+        }
+
+        async function renderCharts(tabName) {
+            switch (tabName) {
+                case 'kafe-satislari':
+                    loadCafeAnalysis();
+                    break;
+                case 'online-siparisler':
+                    await loadOnlineOrdersAnalysis();
+                    break;
+                case 'analizler': // YENİ
+                    await loadAnalytics();
+                    break;
+                default:
+                    break;
+            }
+            charts[tabName] = true;
+        }
+
+        // Kafe Satış Analizi Fonksiyonları
+        async function loadCafeAnalysis() {
+            try {
+                // Gerçek kafe verilerini backend'den çek
+                const response = await fetch('/api/reports/cafe-analysis', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                let cafeData = {};
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success && data.cafeData) {
+                        cafeData = data.cafeData;
+                        console.log('✅ Gerçek kafe verileri yüklendi:', cafeData);
+
+                        // Veri kalitesini kontrol et
+                        const totalProducts = Object.values(cafeData).flat().length;
+                        const productsWithSales = Object.values(cafeData).flat().filter(p => p.sold > 0).length;
+                        console.log(`📊 Toplam ${totalProducts} ürün, ${productsWithSales} üründe satış var`);
+                    }
+                }
+
+                // Eğer veri yoksa boş veri ile devam et
+                if (Object.keys(cafeData).length === 0) {
+                    console.log('⚠️ Henüz kafe satış verisi bulunmuyor');
+                    cafeData = {};
+                }
+
+                generateProductionRecommendations(cafeData);
+                generateProductAnalysisTable(cafeData);
+
+            } catch (error) {
+                console.error('❌ Kafe analiz verileri yüklenirken hata:', error);
+                // Hata durumunda boş veri ile devam et
+                const cafeData = {};
+
+                generateProductionRecommendations(cafeData);
+                generateProductAnalysisTable(cafeData);
+            }
+        }
+
+        function generateProductionRecommendations(cafeData) {
+            const allProducts = Object.values(cafeData).flat();
+
+            // Veri yoksa uyarı mesajı göster
+            if (allProducts.length === 0) {
+                const decreaseContainer = document.getElementById('decreaseProduction');
+                const increaseContainer = document.getElementById('increaseProduction');
+
+                decreaseContainer.innerHTML = `
+                    <div class="text-center py-4 text-red-600">
+                        <span class="text-2xl">📊</span>
+                        <p class="mt-2 text-sm">Henüz kafe satış verisi bulunmuyor</p>
+                        <p class="text-xs text-red-500">Kafe satışları sayfasından satış yapın</p>
+                    </div>
+                `;
+
+                increaseContainer.innerHTML = `
+                    <div class="text-center py-4 text-green-600">
+                        <span class="text-2xl">📊</span>
+                        <p class="mt-2 text-sm">Henüz kafe satış verisi bulunmuyor</p>
+                        <p class="text-xs text-green-500">Kafe satışları sayfasından satış yapın</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Stok seviyesine göre analiz et - kafe satışları sayfasındaki stok miktarlarını kullan
+            const productsWithAnalysis = allProducts.map(product => ({
+                ...product,
+                salesRatio: product.initialStock > 0 ? (product.sold / product.initialStock) * 100 : 0,
+                category: Object.keys(cafeData).find(cat => cafeData[cat].includes(product))
+            }));
+
+            // Üretim azaltma önerileri: Stok seviyesi 10'un üzerinde olanlar
+            const decreaseProducts = productsWithAnalysis.filter(p => p.remaining > 10).sort((a, b) => b.remaining - a.remaining);
+
+            // Üretim artırma önerileri: Stok seviyesi 0 olanlar (tükenen ürünler)
+            const increaseProducts = productsWithAnalysis.filter(p => p.remaining === 0).sort((a, b) => b.sold - a.sold);
+
+            console.log(`📊 Üretim önerileri: ${decreaseProducts.length} azaltma, ${increaseProducts.length} artırma`);
+            console.log('🔴 Fazla stok (>10):', decreaseProducts.map(p => `${p.name}: ${p.remaining}`));
+            console.log('🟢 Tükenen stok (=0):', increaseProducts.map(p => `${p.name}: ${p.remaining}`));
+
+            // Üretim azaltma önerileri
+            const decreaseContainer = document.getElementById('decreaseProduction');
+            if (decreaseProducts.length === 0) {
+                decreaseContainer.innerHTML = `
+                    <div class="text-center py-4 text-red-600">
+                        <span class="text-2xl">✅</span>
+                        <p class="mt-2 text-sm">Fazla stok bulunmuyor</p>
+                        <p class="text-xs text-red-500">Tüm ürünlerin stok seviyesi 10 ve altında</p>
+                    </div>
+                `;
+            } else {
+                decreaseContainer.innerHTML = decreaseProducts.map(product => `
+                    <div class="flex items-center justify-between p-3 bg-white rounded-lg border border-red-200">
+                        <div class="flex-1">
+                            <h4 class="font-medium text-red-900">${product.name}</h4>
+                            <p class="text-xs text-red-600">Kalan stok: ${product.remaining} adet</p>
+                            <p class="text-xs text-red-500">Satış oranı: %${product.salesRatio.toFixed(1)}</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-semibold text-red-800">-%${Math.min(30, Math.floor(product.remaining / 2))}</span>
+                            <p class="text-xs text-red-600">üretim azalt</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Üretim artırma önerileri
+            const increaseContainer = document.getElementById('increaseProduction');
+            if (increaseProducts.length === 0) {
+                increaseContainer.innerHTML = `
+                    <div class="text-center py-4 text-green-600">
+                        <span class="text-2xl">✅</span>
+                        <p class="mt-2 text-sm">Tükenen ürün bulunmuyor</p>
+                        <p class="text-xs text-green-500">Tüm ürünlerin stokta mevcudu var</p>
+                    </div>
+                `;
+            } else {
+                increaseContainer.innerHTML = increaseProducts.map(product => `
+                    <div class="flex items-center justify-between p-3 bg-white rounded-lg border border-green-200">
+                        <div class="flex-1">
+                            <h4 class="font-medium text-green-900">${product.name}</h4>
+                            <p class="text-xs text-green-600">Bugün satılan: ${product.sold} adet</p>
+                            <p class="text-xs text-green-500">Stok durumu: Tükendi</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-sm font-semibold text-green-800">+${Math.max(10, product.sold * 2)}</span>
+                            <p class="text-xs text-green-600">adet üret</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function generateProductAnalysisTable(cafeData) {
+            const allProducts = Object.values(cafeData).flat();
+            const tableBody = document.getElementById('productAnalysisTable');
+
+            // Veri yoksa uyarı mesajı göster
+            if (allProducts.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="py-8 text-center text-gray-500">
+                            <div class="flex flex-col items-center">
+                                <span class="text-4xl mb-2">📊</span>
+                                <p class="text-lg font-medium">Henüz kafe satış verisi bulunmuyor</p>
+                                <p class="text-sm text-gray-400 mt-1">Kafe satışları sayfasından satış yaparak veri oluşturun</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            const productsWithAnalysis = allProducts.map(product => {
+                const salesRatio = (product.sold / product.initialStock) * 100;
+                const category = Object.keys(cafeData).find(cat => cafeData[cat].includes(product));
+
+                let status, recommendation, statusClass;
+
+                // Stok seviyesine göre durum belirleme
+                if (product.remaining === 0) {
+                    status = 'Tükendi';
+                    recommendation = 'Acil üretim artır';
+                    statusClass = 'bg-red-100 text-red-800';
+                } else if (product.remaining <= 5) {
+                    status = 'Kritik Seviye';
+                    recommendation = 'Üretim artır';
+                    statusClass = 'bg-orange-100 text-orange-800';
+                } else if (product.remaining > 10) {
+                    status = 'Fazla Stok';
+                    recommendation = 'Üretim azalt';
+                    statusClass = 'bg-yellow-100 text-yellow-800';
+                } else {
+                    status = 'Normal';
+                    recommendation = 'Mevcut üretim';
+                    statusClass = 'bg-green-100 text-green-800';
+                }
+
+                return { ...product, salesRatio, category, status, recommendation, statusClass };
+            }).sort((a, b) => b.salesRatio - a.salesRatio);
+
+            tableBody.innerHTML = productsWithAnalysis.map(product => `
+                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                    <td class="py-3 px-4 font-medium text-gray-900">
+                        ${product.name}
+                        ${product.revenue_today > 0 ? `<div class="text-xs text-green-600">💰 ${product.revenue_today.toFixed(2)}₺</div>` : ''}
+                    </td>
+                    <td class="py-3 px-4 text-center text-gray-600">${product.category}</td>
+                    <td class="py-3 px-4 text-center text-gray-600">
+                        ${product.initialStock}
+                        ${product.total_sold_week > 0 ? `<div class="text-xs text-gray-500">7g: ${product.total_sold_week}</div>` : ''}
+                    </td>
+                    <td class="py-3 px-4 text-center font-semibold text-green-600">
+                        ${product.sold}
+                        ${product.avg_daily_sales > 0 ? `<div class="text-xs text-gray-500">Ort: ${product.avg_daily_sales.toFixed(1)}</div>` : ''}
+                    </td>
+                    <td class="py-3 px-4 text-center text-gray-600">${product.remaining}</td>
+                    <td class="py-3 px-4 text-center">
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-blue-500 h-2 rounded-full" style="width: ${Math.min(product.salesRatio, 100)}%"></div>
+                        </div>
+                        <span class="text-xs text-gray-600">${product.salesRatio.toFixed(1)}%</span>
+                        ${product.trend && product.trend !== 1 ? `<div class="text-xs ${product.trend > 1 ? 'text-green-600' : 'text-red-600'}">${product.trend > 1 ? '📈' : '📉'} ${(product.trend * 100).toFixed(0)}%</div>` : ''}
+                    </td>
+                    <td class="py-3 px-4 text-center">
+                        <span class="px-2 py-1 text-xs font-medium rounded-full ${product.statusClass}">
+                            ${product.status}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-center text-sm font-medium text-gray-700">${product.recommendation}</td>
+                </tr>
+            `).join('');
+        }
+        // Online Siparişler Analizi
+        async function loadOnlineOrdersAnalysis() {
+            try {
+                // Online sipariş verilerini çek
+                const response = await fetch('/api/reports/online-orders', {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                let orderData = {
+                    totalCost: 0,
+                    totalRevenue: 0,
+                    totalProfit: 0,
+                    categorySales: []
+                };
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        orderData = data;
+                    }
+                }
+
+                // İstatistikleri güncelle
+                updateOnlineOrderStats(orderData);
+
+                // Kategori tablosunu güncelle
+                updateCategorySalesTable(orderData.categorySales || []);
+
+            } catch (error) {
+                console.error('❌ Online sipariş verileri yüklenirken hata:', error);
+                // Varsayılan verilerle güncelle
+                updateOnlineOrderStats({
+                    totalCost: 0,
+                    totalRevenue: 0,
+                    totalProfit: 0
+                });
+                updateCategorySalesTable([]);
+            }
+        }
+
+        function updateOnlineOrderStats(data) {
+            document.getElementById('totalOnlineCost').textContent = (data.totalCost || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+            document.getElementById('totalOnlineRevenue').textContent = (data.totalRevenue || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+            document.getElementById('totalOnlineProfit').textContent = (data.totalProfit || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+        }
+
+        function updateCategorySalesTable(categorySales) {
+            const tableBody = document.getElementById('categorySalesTable');
+
+            if (!categorySales || categorySales.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="py-8 text-center text-gray-500">
+                            <div class="flex flex-col items-center">
+                                <span class="text-4xl mb-2">📊</span>
+                                <p class="text-lg font-medium">Bu ay henüz online sipariş bulunmuyor</p>
+                                <p class="text-sm text-gray-400 mt-1">Siparişler geldiğinde kategori analizi burada görünecek</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Toplam sipariş sayısını hesapla (yüzde hesabı için)
+            const totalOrders = categorySales.reduce((sum, cat) => sum + (cat.orderCount || 0), 0);
+
+            tableBody.innerHTML = categorySales.map(category => {
+                const percentage = totalOrders > 0 ? ((category.orderCount / totalOrders) * 100) : 0;
+
+                return `
+                    <tr class="border-b border-gray-100 hover:bg-gray-50">
+                        <td class="py-3 px-4 font-medium text-gray-900">${category.category}</td>
+                        <td class="py-3 px-4 text-center text-gray-600">${category.totalQuantity} adet</td>
+                        <td class="py-3 px-4 text-center font-semibold text-green-600">
+                            ${(category.categoryRevenue || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ₺
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <div class="flex items-center justify-center">
+                                <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" style="width: ${percentage}%"></div>
+                                </div>
+                                <span class="text-xs text-gray-600">${percentage.toFixed(1)}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            showTab('kafe-satislari');
+        });
+    </script>
+    <script>
+        // Admin çıkış fonksiyonu
+        function adminLogout() {
+            if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+                fetch('/logout', { method: 'POST', credentials: 'include' })
+                    .then(() => {
+                        window.location.href = '/giris.html';
+                    })
+                    .catch(error => {
+                        console.error('Çıkış hatası:', error);
+                        window.location.href = '/giris.html';
+                    });
+            }
+        }
+    </script>
+</body>
+
+</html>

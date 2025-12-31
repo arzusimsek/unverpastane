@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetim Paneli - Siparişler | Ünver Pasta&Kafe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        :root {
+            --background: #ffffff;
+            --foreground: oklch(0.145 0 0);
+            --card: #ffffff;
+            --primary: #030213;
+            --primary-foreground: #ffffff;
+            --secondary: oklch(0.95 0.0058 264.53);
+            --secondary-foreground: #030213;
+            --muted: #ececf0;
+            --muted-foreground: #717182;
+            --accent: #e9ebef;
+            --accent-foreground: #030213;
+            --destructive: #d4183d;
+            --destructive-foreground: #ffffff;
+            --border: rgba(0, 0, 0, 0.1);
+            --input-background: #f3f3f5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--foreground);
+        }
+
+        /* Tab Styles */
+        .tab-button {
+            background: transparent;
+            color: var(--muted-foreground);
+            border: none;
+            cursor: pointer;
+        }
+
+        .tab-button:hover {
+            background: var(--accent);
+            color: var(--accent-foreground);
+        }
+
+        .tab-button.active {
+            background: var(--primary);
+            color: var(--primary-foreground);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        background: 'var(--background)',
+                        foreground: 'var(--foreground)',
+                        card: 'var(--card)',
+                        primary: {
+                            DEFAULT: 'var(--primary)',
+                            foreground: 'var(--primary-foreground)'
+                        },
+                        secondary: {
+                            DEFAULT: 'var(--secondary)',
+                            foreground: 'var(--secondary-foreground)'
+                        },
+                        muted: {
+                            DEFAULT: 'var(--muted)',
+                            foreground: 'var(--muted-foreground)'
+                        },
+                        accent: {
+                            DEFAULT: 'var(--accent)',
+                            foreground: 'var(--accent-foreground)'
+                        },
+                        destructive: {
+                            DEFAULT: 'var(--destructive)',
+                            foreground: 'var(--destructive-foreground)'
+                        },
+                        border: 'var(--border)'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-background">
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="admin-anasayfa.html">
+                <img src="/logo.jpeg" alt="Ünver Pasta&Kafe Admin" class="logo-image"
+                    style="height: 60px; width: auto;">
+            </a>
+        </div>
+        <div class="nav-right">
+            <a href="admin-anasayfa.html" class="nav-link">Ana Sayfa</a>
+            <a href="admin-siparisler.html" class="nav-link admin-nav-active">Siparişler</a>
+            <a href="admin-stok.html" class="nav-link">Stok</a>
+            <a href="admin-kafe-satislari.html" class="nav-link">Kafe Satışları</a>
+            <a href="admin-maliyetler.html" class="nav-link">Maliyetler</a>
+
+            <a href="admin-raporlar.html" class="nav-link">Raporlar</a>
+            <button onclick="adminLogout()" class="logout-btn-admin">Çıkış Yap</button>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- HEADER -->
+        <div class="mb-6">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Siparişler</h1>
+            <p class="text-lg text-gray-600">Tüm siparişlerinizi görüntüleyin ve yönetin</p>
+        </div>
+
+
+
+        <!-- SEARCH -->
+        <div class="mb-6">
+            <div class="relative">
+                <input type="text" id="searchInput" placeholder="Müşteri adı, telefon veya pasta ara..."
+                    class="w-full pl-10 pr-4 py-2 bg-[var(--input-background)] border border-border rounded-xl focus:ring-2 focus:ring-primary focus:border-primary text-foreground">
+                <span class="absolute left-3 top-2.5 text-muted-foreground">🔍</span>
+            </div>
+        </div>
+
+        <!-- STATUS TABS -->
+        <div class="mb-6">
+            <div class="flex flex-wrap gap-2 bg-card rounded-xl p-2 border border-border">
+                <button id="tab-all"
+                    class="tab-button active px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                    onclick="switchTab('all')">
+                    Tümü (<span id="count-all">0</span>)
+                </button>
+                <button id="tab-yeni-siparis"
+                    class="tab-button px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                    onclick="switchTab('yeni-siparis')">
+                    🆕 Yeni Sipariş (<span id="count-yeni-siparis">0</span>)
+                </button>
+                <button id="tab-hazırlanıyor"
+                    class="tab-button px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                    onclick="switchTab('hazırlanıyor')">
+                    🔄 Hazırlanıyor (<span id="count-hazırlanıyor">0</span>)
+                </button>
+                <button id="tab-hazır" class="tab-button px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                    onclick="switchTab('hazır')">
+                    ✅ Hazırlandı (<span id="count-hazır">0</span>)
+                </button>
+                <button id="tab-teslim-edildi"
+                    class="tab-button px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                    onclick="switchTab('teslim-edildi')">
+                    📦 Teslim Edildi (<span id="count-teslim-edildi">0</span>)
+                </button>
+            </div>
+        </div>
+
+        <!-- ORDERS LIST -->
+        <div id="ordersContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Orders will be rendered here -->
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div id="emptyState" class="hidden text-center py-12">
+            <div class="text-muted-foreground text-6xl mb-4">📋</div>
+            <h3 class="text-lg font-medium text-foreground mb-2">Sipariş bulunamadı</h3>
+            <p class="text-muted-foreground">Filtre kriterlerinize uygun sipariş yok.</p>
+        </div>
+    </div>
+
+    <!-- READY MODAL -->
+    <div id="readyModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-card rounded-2xl max-w-md w-full border border-border">
+            <div class="p-6">
+                <div class="flex items-start mb-4">
+                    <div
+                        class="flex-shrink-0 w-10 h-10 bg-[#F59E0B]/10 rounded-full flex items-center justify-center mr-3">
+                        <span class="text-[#F59E0B] text-xl">⚠️</span>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-foreground mb-2">Siparişi Onaylıyor Musunuz?</h3>
+                        <p class="text-sm text-muted-foreground" id="readyModalText"></p>
+                    </div>
+                    <button onclick="closeReadyModal()"
+                        class="text-muted-foreground hover:text-foreground text-xl">&times;</button>
+                </div>
+                <div class="flex space-x-3 mt-6">
+                    <button onclick="closeReadyModal()"
+                        class="flex-1 px-4 py-2 border border-border text-foreground rounded-xl hover:bg-accent">
+                        İptal
+                    </button>
+                    <button onclick="handleModalConfirm()"
+                        class="flex-1 px-4 py-2 bg-[#F59E0B] text-white rounded-xl hover:opacity-90">
+                        <span id="modalConfirmText">Evet, Hazır</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELIVER MODAL -->
+    <div id="deliverModal"
+        class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-card rounded-2xl max-w-md w-full border border-border">
+            <div class="p-6">
+                <div class="flex items-start mb-4">
+                    <div
+                        class="flex-shrink-0 w-10 h-10 bg-[#10B981]/10 rounded-full flex items-center justify-center mr-3">
+                        <span class="text-[#10B981] text-xl">✓</span>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-foreground mb-2">Siparişi Teslim Et</h3>
+                        <p class="text-sm text-muted-foreground" id="deliverModalText"></p>
+                    </div>
+                    <button onclick="closeDeliverModal()"
+                        class="text-muted-foreground hover:text-foreground text-xl">&times;</button>
+                </div>
+                <div class="flex space-x-3 mt-6">
+                    <button onclick="closeDeliverModal()"
+                        class="flex-1 px-4 py-2 border border-border text-foreground rounded-xl hover:bg-accent">
+                        İptal
+                    </button>
+                    <button onclick="confirmDeliver()"
+                        class="flex-1 px-4 py-2 bg-[#10B981] text-white rounded-xl hover:opacity-90">
+                        Evet, Teslim Et
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DEKONT MODAL -->
+    <div id="dekontModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-card rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-auto border border-border">
+            <div class="sticky top-0 bg-card border-b border-border px-6 py-4 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-foreground">Dekont Görüntüle</h3>
+                <button onclick="closeDekontModal()"
+                    class="text-muted-foreground hover:text-foreground text-2xl">&times;</button>
+            </div>
+            <div class="p-6">
+                <img id="dekontImage" src="" alt="Dekont" class="w-full h-auto rounded-xl">
+            </div>
+        </div>
+    </div>
+
+    <!-- MATERIALS MODAL -->
+    <div id="materialsModal"
+        class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-card rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-auto border border-border">
+            <div class="sticky top-0 bg-card border-b border-border px-6 py-4 flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-foreground">Ayrılan Malzemeler</h3>
+                <button onclick="closeMaterialsModal()"
+                    class="text-muted-foreground hover:text-foreground text-2xl">&times;</button>
+            </div>
+            <div class="p-6">
+                <div id="materialsHeader" class="mb-4"></div>
+                <div id="materialsList" class="space-y-3">
+                    <!-- Materials will be listed here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORDER DETAILS MODAL -->
+    <div id="orderDetailsModal"
+        class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-auto border border-gray-200">
+            <div
+                class="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center rounded-t-2xl">
+                <h3 id="orderDetailsTitle" class="text-xl font-semibold text-gray-900">Sipariş Detayları</h3>
+                <button onclick="closeOrderDetailsModal()"
+                    class="text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button>
+            </div>
+            <div id="orderDetailsBody" class="p-6">
+                <!-- İçerik JavaScript ile doldurulacak -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allOrders = [];
+        let allMaterials = [];
+        let currentFilter = 'all'; // Aktif tab
+
+        // Admin session kontrolü - düzeltilmiş versiyon
+        async function checkAdminSession() {
+            try {
+                const response = await fetch('/admin/session-check', {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('🔍 Admin session durumu:', data);
+
+                    if (!data.sessionExists || data.role !== 'admin') {
+                        console.log('❌ Admin session geçersiz');
+                        return false;
+                    }
+
+                    console.log('✅ Admin session geçerli');
+                    return true;
+                } else if (response.status === 401) {
+                    console.log('❌ Session geçersiz - 401');
+                    return false;
+                } else {
+                    console.log('❌ Session check başarısız:', response.status);
+                    return false;
+                }
+            } catch (error) {
+                console.error('❌ Session check hatası:', error);
+                return false;
+            }
+        }
+
+        // Veritabanında olmayan eski sipariş verilerini temizle
+        function clearOldOrders() {
+            // localStorage'daki orders key'ini temizle
+            if (localStorage.getItem('orders')) {
+                localStorage.removeItem('orders');
+            }
+        }
+
+        let currentOrderId = null;
+        let currentCakeName = null;
+        let currentPersonCount = 0;
+
+        // Cake recipes (base for 8-10 people)
+        const cakeRecipes = {
+            'Klasik Çikolatalı Pasta': [
+                { materialId: 'un', amount: 0.5 },
+                { materialId: 'seker', amount: 0.3 },
+                { materialId: 'yumurta', amount: 4 },
+                { materialId: 'tereyagi', amount: 0.2 },
+                { materialId: 'kakao', amount: 0.15 },
+                { materialId: 'cikolata', amount: 0.3 },
+                { materialId: 'krema', amount: 0.5 }
+            ],
+            'Klasik Meyveli Pasta': [
+                { materialId: 'un', amount: 0.5 },
+                { materialId: 'seker', amount: 0.3 },
+                { materialId: 'yumurta', amount: 4 },
+                { materialId: 'tereyagi', amount: 0.2 },
+                { materialId: 'krema', amount: 0.5 },
+                { materialId: 'vanilya', amount: 0.01 }
+            ],
+            'Unicorn Temalı Pasta': [
+                { materialId: 'un', amount: 0.5 },
+                { materialId: 'seker', amount: 0.3 },
+                { materialId: 'yumurta', amount: 4 },
+                { materialId: 'tereyagi', amount: 0.2 },
+                { materialId: 'krema', amount: 0.5 },
+                { materialId: 'fondant', amount: 0.3 }
+            ],
+            'Çikolata Şelalesi': [
+                { materialId: 'un', amount: 0.5 },
+                { materialId: 'seker', amount: 0.3 },
+                { materialId: 'yumurta', amount: 4 },
+                { materialId: 'tereyagi', amount: 0.2 },
+                { materialId: 'kakao', amount: 0.15 },
+                { materialId: 'cikolata', amount: 0.3 },
+                { materialId: 'krema', amount: 0.5 }
+            ],
+            'Pembe Düşler Pastası': [
+                { materialId: 'un', amount: 0.5 },
+                { materialId: 'seker', amount: 0.3 },
+                { materialId: 'yumurta', amount: 4 },
+                { materialId: 'tereyagi', amount: 0.2 },
+                { materialId: 'krema', amount: 0.5 },
+                { materialId: 'vanilya', amount: 0.01 }
+            ]
+        };
+
+        function initMaterials() {
+            allMaterials = JSON.parse(localStorage.getItem('adminMaterials')) || [];
+            if (allMaterials.length === 0) {
+                // Initialize if empty
+                allMaterials = [
+                    { id: 'un', name: 'Un', currentStock: 150, reservedStock: 0, unit: 'kg', criticalLevel: 20 },
+                    { id: 'seker', name: 'Şeker', currentStock: 80, reservedStock: 0, unit: 'kg', criticalLevel: 15 },
+                    { id: 'yumurta', name: 'Yumurta', currentStock: 200, reservedStock: 0, unit: 'düzine', criticalLevel: 50 },
+                    { id: 'tereyagi', name: 'Tereyağı', currentStock: 45, reservedStock: 0, unit: 'kg', criticalLevel: 10 },
+                    { id: 'sut', name: 'Süt', currentStock: 60, reservedStock: 0, unit: 'litre', criticalLevel: 15 },
+                    { id: 'krema', name: 'Krema', currentStock: 30, reservedStock: 0, unit: 'litre', criticalLevel: 8 },
+                    { id: 'vanilya', name: 'Vanilya', currentStock: 5, reservedStock: 0, unit: 'kg', criticalLevel: 1 },
+                    { id: 'kakao', name: 'Kakao', currentStock: 25, reservedStock: 0, unit: 'kg', criticalLevel: 5 },
+                    { id: 'cikolata', name: 'Çikolata', currentStock: 40, reservedStock: 0, unit: 'kg', criticalLevel: 10 },
+                    { id: 'fondant', name: 'Fondant', currentStock: 15, reservedStock: 0, unit: 'kg', criticalLevel: 3 }
+                ];
+                localStorage.setItem('adminMaterials', JSON.stringify(allMaterials));
+            }
+        }
+
+        async function loadOrders(forceRefresh = false) {
+            console.log('🔄 loadOrders çağrıldı, forceRefresh:', forceRefresh);
+            initMaterials();
+
+            try {
+                // Cache-busting için timestamp ekle ve her seferinde yeni veri çek
+                const timestamp = new Date().getTime();
+                const cacheBuster = forceRefresh ? `&_refresh=${Date.now()}` : `&_=${Date.now()}`;
+                const url = `/api/orders/all?t=${timestamp}${cacheBuster}`;
+                console.log('📡 API çağrısı yapılıyor:', url);
+
+                const response = await fetch(url, {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Cache-Control': 'no-cache, no-store, must-revalidate',
+                        'Pragma': 'no-cache',
+                        'Expires': '0'
+                    }
+                });
+
+                console.log('📥 Response alındı:', response.status, response.statusText);
+
+                if (!response.ok) {
+                    console.error('❌ Response başarısız:', response.status, response.statusText);
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                console.log('📦 Response data:', data);
+                console.log('   - success:', data.success);
+                console.log('   - orders count:', data.orders ? data.orders.length : 'yok');
+
+                if (data.success && data.orders) {
+                    allOrders = data.orders
+                        .map(dbOrder => {
+                            // Durum mapping - Backend'den gelen durum değerlerini frontend formatına çevir
+                            // TÜM olası durum varyasyonlarını kapsamalı
+                            const statusMapping = {
+                                'yeni siparis': { status: 'Yeni Sipariş', statusType: 'yeni-siparis' },
+                                'beklemede': { status: 'Yeni Sipariş', statusType: 'yeni-siparis' },
+                                'onay-bekliyor': { status: 'Yeni Sipariş', statusType: 'yeni-siparis' },
+                                'onay bekliyor': { status: 'Yeni Sipariş', statusType: 'yeni-siparis' },
+                                'pending': { status: 'Yeni Sipariş', statusType: 'yeni-siparis' },
+                                'onaylandı': { status: 'Hazırlanıyor', statusType: 'hazırlanıyor' },
+                                'Onaylandı': { status: 'Hazırlanıyor', statusType: 'hazırlanıyor' }, // Explicit add
+                                'Onaylandi': { status: 'Hazırlanıyor', statusType: 'hazırlanıyor' }, // Explicit English variant
+                                'onaylandi': { status: 'Hazırlanıyor', statusType: 'hazırlanıyor' },
+                                'hazırlanıyor': { status: 'Hazırlanıyor', statusType: 'hazırlanıyor' },
+                                'Hazırlanıyor': { status: 'Hazırlanıyor', statusType: 'hazırlanıyor' }, // Explicit add
+                                'Hazirlaniyor': { status: 'Hazırlanıyor', statusType: 'hazırlanıyor' }, // Explicit English variant
+                                'hazirlaniyor': { status: 'Hazırlanıyor', statusType: 'hazırlanıyor' },
+                                'preparing': { status: 'Hazırlanıyor', statusType: 'hazırlanıyor' },
+                                'approved': { status: 'Hazırlanıyor', statusType: 'hazırlanıyor' },
+                                'hazır': { status: 'Hazır', statusType: 'hazır' },
+                                'Hazır': { status: 'Hazır', statusType: 'hazır' }, // Explicit add
+                                'Hazir': { status: 'Hazır', statusType: 'hazır' }, // Explicit English variant
+                                'hazir': { status: 'Hazır', statusType: 'hazır' },
+                                'ready': { status: 'Hazır', statusType: 'hazır' },
+                                'teslim-edildi': { status: 'Teslim Edildi', statusType: 'teslim-edildi' },
+                                'Teslim Edildi': { status: 'Teslim Edildi', statusType: 'teslim-edildi' }, // Explicit add
+                                'teslim edildi': { status: 'Teslim Edildi', statusType: 'teslim-edildi' },
+                                'delivered': { status: 'Teslim Edildi', statusType: 'teslim-edildi' },
+                                'completed': { status: 'Teslim Edildi', statusType: 'teslim-edildi' },
+                                'reddedildi': { status: 'İptal', statusType: 'iptal' },
+                                'iptal': { status: 'İptal', statusType: 'iptal' },
+                                'İptal Edildi': { status: 'İptal', statusType: 'iptal' }, // Explicit add
+                                'Iptal Edildi': { status: 'İptal', statusType: 'iptal' }, // Explicit English variant
+                                'rejected': { status: 'İptal', statusType: 'iptal' }
+                            };
+
+                            // Backend'den gelen durum değerini normalize et
+                            const rawStatus = (dbOrder.durum || 'beklemede').toString().trim();
+                            const orderStatus = rawStatus.toLowerCase();
+
+
+
+                            // Durum mapping'den bul veya fallback kullan
+                            let statusInfo = statusMapping[orderStatus];
+
+                            // Eğer mapping'de yoksa, direkt backend'den gelen değeri kullan
+                            if (!statusInfo) {
+                                console.warn(`⚠️ Durum mapping'de bulunamadı: "${orderStatus}", backend değeri kullanılıyor: "${rawStatus}"`);
+                                // Backend'den gelen değeri direkt kullan, ama statusType'ı normalize et
+                                const normalizedType = orderStatus.replace(/\s+/g, '-');
+                                statusInfo = {
+                                    status: rawStatus,
+                                    statusType: normalizedType
+                                };
+                            }
+
+                            // Tarih formatla
+                            const orderDate = dbOrder.siparis_tarihi ? formatDate(dbOrder.siparis_tarihi) : '-';
+
+                            // Ürünleri items formatına çevir
+                            const items = (dbOrder.urunler || []).map(urun => {
+                                // Boyut bilgisinden kişi sayısını çıkar
+                                let personCount = 8; // Varsayılan
+                                if (urun.boyut) {
+                                    const sizeMatch = urun.boyut.match(/(\d+)/);
+                                    if (sizeMatch) {
+                                        personCount = parseInt(sizeMatch[1]);
+                                    }
+                                } else {
+                                    // Adet'e göre kişi sayısı tahmini (varsayılan: 1 adet = 8 kişilik)
+                                    personCount = urun.adet * 8;
+                                }
+
+                                return {
+                                    name: urun.urun_adi || 'Ürün Adı',
+                                    price: urun.birim_fiyat || 0,
+                                    size: urun.boyut || `${personCount} Kişilik`,
+                                    adet: urun.adet || 1,
+                                    birim_fiyat: urun.birim_fiyat || 0,
+                                    toplam: urun.toplam || (urun.birim_fiyat * urun.adet),
+                                    kategori: urun.kategori || '',
+                                    image: urun.urun_gorsel || 'https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=200',
+                                    krema: urun.krema || '',
+                                    meyve1: urun.meyve1 || '',
+                                    meyve2: urun.meyve2 || ''
+                                };
+                            });
+
+                            // Eğer ürün yoksa boş item ekle
+                            if (items.length === 0) {
+                                items.push({
+                                    name: 'Ürün Bilgisi Yok',
+                                    price: 0,
+                                    size: '0 Kişilik',
+                                    adet: 0,
+                                    birim_fiyat: 0,
+                                    toplam: 0
+                                });
+                            }
+
+                            // Toplam tutarı formatla
+                            const totalAmount = dbOrder.toplam_tutar || items.reduce((sum, item) => sum + (item.toplam || 0), 0);
+                            const formattedTotal = totalAmount.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+
+                            // Customer bilgilerini al - backend'den gelen customer object'i kullan
+                            const customer = dbOrder.customer || {
+                                id: dbOrder.musteri_id,
+                                name: dbOrder.musteri_adi || 'Bilinmeyen Müşteri',
+                                phone: '',
+                                address: ''
+                            };
+
+                            // Teslim tarihini formatla
+                            const deliveryDate = dbOrder.teslim_tarihi ? formatDate(dbOrder.teslim_tarihi) : orderDate;
+
+                            const finalOrder = {
+                                id: `#${dbOrder.siparis_id}`,
+                                siparis_id: dbOrder.siparis_id,
+                                date: orderDate,
+                                deliveryDate: deliveryDate,
+                                status: statusInfo.status,
+                                statusType: statusInfo.statusType,
+                                items: items,
+                                customer: customer,
+                                total: formattedTotal,
+                                toplam_tutar: totalAmount,
+                                aciklama: dbOrder.aciklama || '',
+                                ozel_yazi: dbOrder.ozel_yazi || '',
+                                dekont_yolu: dbOrder.dekont_yolu || null
+                            };
+
+
+
+                            return finalOrder;
+                        });
+                } else {
+                    allOrders = []; // Veritabanında sipariş yoksa array'i boş bırak
+                }
+            } catch (error) {
+                console.error('❌ Siparişler yüklenirken hata:', error);
+                alert('Siparişler yüklenirken bir hata oluştu. Lütfen konsolu kontrol edin.');
+                allOrders = [];
+            }
+
+            applyFilters();
+        }
+
+        // Tarih formatlama fonksiyonu
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+
+            try {
+                const date = new Date(dateString);
+                if (isNaN(date.getTime())) {
+                    // Eğer geçerli bir tarih değilse, olduğu gibi döndür
+                    return dateString;
+                }
+
+                const day = date.getDate();
+                const month = date.getMonth() + 1;
+                const year = date.getFullYear();
+
+                const monthNames = [
+                    'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
+                    'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'
+                ];
+
+                return `${day} ${monthNames[month - 1]} ${year}`;
+            } catch (error) {
+                return dateString;
+            }
+        }
+
+        // Tab değiştirme fonksiyonu
+        function switchTab(filter) {
+            currentFilter = filter;
+
+            // Tab butonlarının aktif durumunu güncelle
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`tab-${filter}`).classList.add('active');
+
+            // Filtreleri uygula
+            applyFilters();
+        }
+
+        // Global olarak erişilebilir hale getir
+        window.switchTab = switchTab;
+
+        function applyFilters() {
+            const searchQuery = document.getElementById('searchInput')?.value.toLowerCase() || '';
+
+            let filtered = [...allOrders];
+
+            // Status filter (tab)
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(order => {
+                    const normalizedStatus = normalizeStatus(order.status || order.statusType || '');
+                    return normalizedStatus === currentFilter;
+                });
+            }
+
+            // Search filter
+            if (searchQuery) {
+                filtered = filtered.filter(order => {
+                    const customer = order.customer || {};
+                    const item = order.items?.[0] || {};
+                    const name = (customer.name || '').toLowerCase();
+                    const phone = (customer.phone || '').toLowerCase();
+                    const cakeName = (item.name || '').toLowerCase();
+                    return name.includes(searchQuery) || phone.includes(searchQuery) || cakeName.includes(searchQuery);
+                });
+            }
+
+            renderOrders(filtered);
+            updateTabCounts();
+        }
+
+        // Tab sayılarını güncelle
+        function updateTabCounts() {
+            const counts = {
+                'all': allOrders.length,
+                'yeni-siparis': 0,
+                'hazırlanıyor': 0,  // ✅ Türkçe karakter ile düzeltildi
+                'hazır': 0,
+                'teslim-edildi': 0
+            };
+
+            allOrders.forEach(order => {
+                const normalizedStatus = normalizeStatus(order.status || order.statusType || '');
+
+                // Debug: Durum sayımı
+                console.log(`📊 Sipariş ${order.id}: status="${order.status}", statusType="${order.statusType}", normalized="${normalizedStatus}"`);
+
+                if (counts[normalizedStatus] !== undefined) {
+                    counts[normalizedStatus]++;
+                } else {
+                    console.warn(`⚠️ Bilinmeyen durum: "${normalizedStatus}" - counts objesinde bulunamadı`);
+                }
+            });
+
+            // Sayıları güncelle - ID mapping ile
+            const idMapping = {
+                'all': 'count-all',
+                'yeni-siparis': 'count-yeni-siparis',
+                'hazırlanıyor': 'count-hazırlanıyor',  // ✅ Türkçe karakter ile
+                'hazır': 'count-hazır',
+                'teslim-edildi': 'count-teslim-edildi'
+            };
+
+            Object.keys(counts).forEach(status => {
+                const elementId = idMapping[status];
+                const countElement = document.getElementById(elementId);
+                if (countElement) {
+                    countElement.textContent = counts[status];
+                }
+            });
+        }
+
+        function normalizeStatus(status) {
+            // Backend'den gelen status değerlerini normalize et
+            const statusMap = {
+                // Backend değerleri -> normalize edilmiş değerler
+                'pending': 'yeni-siparis',
+                'beklemede': 'yeni-siparis',
+                'onay-bekliyor': 'yeni-siparis',
+                'onay bekliyor': 'yeni-siparis',
+                'preparing': 'hazırlanıyor',
+                'approved': 'hazırlanıyor',
+                'ready': 'hazır',
+                'completed': 'teslim-edildi',
+                'delivered': 'teslim-edildi',
+                // Türkçe değerler
+                'Yeni Sipariş': 'yeni-siparis',
+                'Yeni Siparis': 'yeni-siparis',
+                'yeni siparis': 'yeni-siparis',
+                'Onay Bekliyor': 'yeni-siparis',
+                'Beklemede': 'yeni-siparis',
+                'Hazırlanıyor': 'hazırlanıyor',
+                'hazırlanıyor': 'hazırlanıyor',
+                'Hazirlaniyor': 'hazırlanıyor',
+                'hazirlaniyor': 'hazırlanıyor',
+                'Onaylandı': 'hazırlanıyor', // EKLENDI
+                'Onaylandi': 'hazırlanıyor', // EKLENDI
+                'onaylandi': 'hazırlanıyor',
+                'Hazırlandı': 'hazır',
+                'Hazır': 'hazır',
+                'hazır': 'hazır',
+                'Hazir': 'hazır',
+                'hazir': 'hazır',
+                'Teslim Edildi': 'teslim-edildi',
+                'teslim edildi': 'teslim-edildi',
+                'İptal': 'iptal',
+                'iptal': 'iptal',
+                'Iptal': 'iptal',
+                'İptal Edildi': 'iptal', // EKLENDI
+                'Iptal Edildi': 'iptal', // EKLENDI
+                'rejected': 'iptal'
+            };
+            return statusMap[status] || status.toLowerCase();
+        }
+
+        // Status gösterimi için mapping (normalize edilmiş değer -> Türkçe gösterim)
+        function getStatusDisplay(status) {
+            const displayMap = {
+                'yeni-siparis': 'Yeni Sipariş',
+                'onay-bekliyor': 'Yeni Sipariş',
+                'hazırlanıyor': 'Hazırlanıyor',
+                'hazır': 'Hazır',
+                'teslim-edildi': 'Teslim Edildi',
+                'iptal': 'İptal'
+            };
+            return displayMap[status] || status;
+        }
+
+        function parseTurkishDate(dateStr) {
+            // Try to parse Turkish date format (e.g., "22 Ekim 2025")
+            const months = {
+                'ocak': 0, 'şubat': 1, 'mart': 2, 'nisan': 3, 'mayıs': 4, 'haziran': 5,
+                'temmuz': 6, 'ağustos': 7, 'eylül': 8, 'ekim': 9, 'kasım': 10, 'aralık': 11
+            };
+
+            const parts = dateStr.toLowerCase().split(' ');
+            if (parts.length === 3) {
+                const day = parseInt(parts[0]);
+                const month = months[parts[1]];
+                const year = parseInt(parts[2]);
+                if (!isNaN(day) && month !== undefined && !isNaN(year)) {
+                    return new Date(year, month, day);
+                }
+            }
+            return null;
+        }
+
+        function getStatusBadge(status) {
+            const normalized = normalizeStatus(status);
+            const badges = {
+                'yeni-siparis': { text: 'Yeni Sipariş', class: 'bg-[#10B981]/10 text-[#10B981] border border-[#10B981]/20' },
+                'onay-bekliyor': { text: 'Yeni Sipariş', class: 'bg-[#10B981]/10 text-[#10B981] border border-[#10B981]/20' },
+                'hazırlanıyor': { text: 'Hazırlanıyor', class: 'bg-[#3B82F6]/10 text-[#3B82F6] border border-[#3B82F6]/20' },
+                'hazır': { text: 'Hazırlandı', class: 'bg-[#A855F7]/10 text-[#A855F7] border border-[#A855F7]/20' },
+                'teslim-edildi': { text: 'Teslim Edildi', class: 'bg-[#6B7280]/10 text-[#6B7280] border border-[#6B7280]/20' },
+                'iptal': { text: 'İptal', class: 'bg-destructive/10 text-destructive border border-destructive/20' }
+            };
+            return badges[normalized] || { text: status, class: 'bg-muted text-muted-foreground border border-border' };
+        }
+
+        function renderOrders(orders) {
+            const container = document.getElementById('ordersContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            if (orders.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            // Siparişleri duruma göre sırala: Yeni Siparişler → Hazırlanıyor → Hazırlandı → Teslim Edildi
+            // Her grup içinde tarih sıralaması (en yeni en üstte)
+            orders.sort((a, b) => {
+                // Durum öncelik sırası (küçük sayı = üstte)
+                const statusPriority = {
+                    'yeni-siparis': 0,     // En üstte
+                    'onay-bekliyor': 0,    // En üstte
+                    'hazırlanıyor': 1,
+                    'hazır': 2,            // Hazırlandı
+                    'teslim-edildi': 3,
+                    'iptal': 4
+                };
+
+                const statusA = normalizeStatus(a.status || a.statusType || '');
+                const statusB = normalizeStatus(b.status || b.statusType || '');
+
+
+
+                const priorityA = statusPriority[statusA] !== undefined ? statusPriority[statusA] : 5;
+                const priorityB = statusPriority[statusB] !== undefined ? statusPriority[statusB] : 5;
+
+                // Önce duruma göre sırala
+                if (priorityA !== priorityB) {
+                    return priorityA - priorityB;
+                }
+
+                // Aynı durumdaki siparişleri ID'ye göre sırala (en yeni en üstte)
+                const idA = parseInt((a.siparis_id || a.id || '0').toString().replace('#', '')) || 0;
+                const idB = parseInt((b.siparis_id || b.id || '0').toString().replace('#', '')) || 0;
+                return idB - idA; // Büyük ID üstte (yeni siparişler)
+            });
+
+            container.innerHTML = orders.map(order => {
+                // Tüm ürünleri listele
+                const cakeItems = order.items || [];
+                const item = cakeItems[0] || {}; // Diğer alanlar için (resim, meyve vb.) ilk ürünü baz al
+
+                const customer = order.customer || {};
+                const statusBadge = getStatusBadge(order.status || order.statusType || '');
+                const normalizedStatus = normalizeStatus(order.status || order.statusType || '');
+                const personCount = extractPersonCount(item.size || '8 Kişilik');
+
+                // Tüm ürün isimlerini birleştir
+                let cakeName = '';
+                if (cakeItems.length > 0) {
+                    cakeName = cakeItems.map(i => {
+                        const count = i.adet || 1;
+                        return count > 1 ? `${i.name} (${count} Adet)` : i.name;
+                    }).join(', ');
+                } else {
+                    cakeName = 'Ürün Bilgisi Yok';
+                }
+
+                let actionButtons = '';
+
+                if (normalizedStatus === 'yeni-siparis' || normalizedStatus === 'onay-bekliyor') {
+                    actionButtons = `
+                        <button onclick="showMaterials('${order.id}', '${cakeName}', ${personCount})" class="w-full px-3 py-2 bg-[#A855F7]/10 text-[#A855F7] rounded-xl hover:bg-[#A855F7]/20 text-xs font-medium flex items-center justify-center mb-2">
+                            <span class="mr-1.5">📦</span>
+                            Ayrılan Malzemeleri Gör
+                        </button>
+                        <button onclick="showPreparingConfirmModal('${order.id}', '${cakeName}')" class="w-full px-3 py-2 bg-[#10B981] text-white rounded-xl hover:bg-[#10B981]/90 text-xs font-medium flex items-center justify-center mb-2">
+                            <span class="mr-1.5">✅</span>
+                            Siparişi Onayla
+                        </button>
+                        ${order.dekont_yolu ? `
+                            <button onclick="showDekont('${order.dekont_yolu}')" class="w-full px-3 py-2 bg-secondary text-secondary-foreground rounded-xl hover:opacity-90 text-xs font-medium flex items-center justify-center">
+                                <span class="mr-1.5">👁️</span>
+                                Dekontu Görüntüle
+                            </button>
+                        ` : ''}
+                    `;
+                } else if (normalizedStatus === 'hazırlanıyor') {
+                    actionButtons = `
+                        <button onclick="showMaterials('${order.id}', '${cakeName}', ${personCount})" class="w-full px-3 py-2 bg-[#A855F7]/10 text-[#A855F7] rounded-xl hover:bg-[#A855F7]/20 text-xs font-medium flex items-center justify-center mb-2">
+                            <span class="mr-1.5">📦</span>
+                            Ayrılan Malzemeleri Gör
+                        </button>
+                        <button onclick="showReadyModal('${order.id}', '${cakeName}')" class="w-full px-3 py-2 bg-[#3B82F6]/10 text-[#3B82F6] rounded-xl hover:bg-[#3B82F6]/20 text-xs font-medium flex items-center justify-center">
+                            <span class="mr-1.5">❓</span>
+                            Hazırlandı mı?
+                        </button>
+                    `;
+                } else if (normalizedStatus === 'hazır') {
+                    actionButtons = `
+                        <button onclick="showMaterials('${order.id}', '${cakeName}', ${personCount})" class="w-full px-3 py-2 bg-[#A855F7]/10 text-[#A855F7] rounded-xl hover:bg-[#A855F7]/20 text-xs font-medium flex items-center justify-center mb-2">
+                            <span class="mr-1.5">📦</span>
+                            Ayrılan Malzemeleri Gör
+                        </button>
+                        <button onclick="showDeliverModal('${order.id}', '${cakeName}')" class="w-full px-3 py-2 bg-[#10B981] text-white rounded-xl hover:bg-[#10B981]/90 text-xs font-medium flex items-center justify-center">
+                            <span class="mr-1.5">✓</span>
+                            Teslim Et
+                        </button>
+                    `;
+                } else if (normalizedStatus === 'teslim-edildi') {
+                    actionButtons = `
+                        <button onclick="showMaterials('${order.id}', '${cakeName}', ${personCount})" class="w-full px-3 py-2 bg-[#A855F7]/10 text-[#A855F7] rounded-xl hover:bg-[#A855F7]/20 text-xs font-medium flex items-center justify-center">
+                            <span class="mr-1.5">📦</span>
+                            Ayrılan Malzemeleri Gör
+                        </button>
+                    `;
+                }
+
+                // Karta tıklama fonksiyonu - duruma göre farklı aksiyonlar
+                // Akış: Yeni Sipariş -> Hazırlanıyor -> Hazırlandı -> Teslim Edildi
+
+                // Pasta adını güvenli hale getir - JSON.stringify kullanarak özel karakterleri escape et
+                const safeCakeName = JSON.stringify(cakeName).slice(1, -1); // JSON.stringify'ın başındaki ve sonundaki tırnakları kaldır
+
+                let cardOnClick = '';
+
+                if (normalizedStatus === 'yeni-siparis' || normalizedStatus === 'onay-bekliyor') {
+                    // Yeni Sipariş -> "Hazırlanıyor mu?" sorusu
+                    cardOnClick = `onclick="event.stopPropagation(); showPreparingConfirmModal('${order.id}', '${safeCakeName}')" style="cursor: pointer;"`;
+                } else if (normalizedStatus === 'hazırlanıyor') {
+                    // Hazırlanıyor -> "Hazırlandı mı?" sorusu
+                    cardOnClick = `onclick="event.stopPropagation(); showReadyConfirmModal('${order.id}', '${safeCakeName}')" style="cursor: pointer;"`;
+                } else if (normalizedStatus === 'hazır') {
+                    // Hazırlandı -> "Teslim edildi mi?" sorusu
+                    cardOnClick = `onclick="event.stopPropagation(); showDeliverConfirmModal('${order.id}', '${safeCakeName}')" style="cursor: pointer;"`;
+                }
+
+
+
+                // Alternatif: Data attribute'ları ile
+                const dataAttributes = normalizedStatus === 'yeni-siparis' || normalizedStatus === 'onay-bekliyor'
+                    ? `data-action="preparing" data-order-id="${order.id}" data-cake-name="${cakeName}" style="cursor: pointer;"`
+                    : normalizedStatus === 'hazırlanıyor'
+                        ? `data-action="ready" data-order-id="${order.id}" data-cake-name="${cakeName}" style="cursor: pointer;"`
+                        : normalizedStatus === 'hazır'
+                            ? `data-action="deliver" data-order-id="${order.id}" data-cake-name="${cakeName}" style="cursor: pointer;"`
+                            : '';
+
+                return `
+                    <div class="bg-card rounded-2xl shadow-md border border-border p-5 hover:shadow-lg transition-shadow order-card" ${cardOnClick} ${dataAttributes}>
+                        <div class="mb-3">
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-medium ${statusBadge.class}">${statusBadge.text}</span>
+            </div>
+            
+                        <div class="mb-2">
+                            <div class="flex items-center mb-0.5">
+                                <span class="mr-2 text-sm">👤</span>
+                                <p class="text-xs font-semibold text-gray-900">Müşteri</p>
+                </div>
+                            <p class="text-sm text-gray-700 ml-6">${customer.name || '-'}</p>
+              </div>
+                        
+                        <div class="mb-2">
+                            <div class="flex items-center mb-0.5">
+                                <span class="mr-2 text-sm">📞</span>
+                                <p class="text-xs font-semibold text-gray-900">Telefon</p>
+                </div>
+                            <p class="text-sm text-gray-700 ml-6">${customer.phone || '-'}</p>
+              </div>
+                        
+                        <div class="mb-2">
+                            <div class="flex items-center mb-0.5">
+                                <span class="mr-2 text-sm">🎂</span>
+                                <p class="text-xs font-semibold text-gray-900">Ürünler</p>
+                            </div>
+                            <p class="text-sm text-gray-700 ml-6">${cakeName}</p>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <div class="flex items-center mb-0.5">
+                                <span class="mr-2 text-sm">📅</span>
+                                <p class="text-xs font-semibold text-gray-900">Teslim Tarihi</p>
+                            </div>
+                            <p class="text-sm text-gray-700 ml-6">${order.deliveryDate || '-'}</p>
+                        </div>
+
+
+                        
+                        ${order.aciklama ? `
+                            <div class="mb-2">
+                                <div class="flex items-center mb-0.5">
+                                    <span class="mr-2 text-sm">📝</span>
+                                    <p class="text-xs font-semibold text-gray-900">Sipariş Notu</p>
+                </div>
+                                <p class="text-sm text-gray-700 ml-6">${order.aciklama}</p>
+              </div>
+              ` : ''}
+
+                        ${order.ozel_yazi ? `
+                            <div class="mb-2">
+                                <div class="flex items-center mb-0.5">
+                                    <span class="mr-2 text-sm">🎂</span>
+                                    <p class="text-xs font-semibold text-gray-900">Pasta Üzeri Yazı</p>
+                                </div>
+                                <p class="text-sm text-pink-600 ml-6 font-medium italic">"${order.ozel_yazi}"</p>
+                            </div>
+                        ` : ''}
+                        
+                        <div class="mb-3">
+                            <div class="flex items-center mb-0.5">
+                                <span class="mr-2 text-sm">💰</span>
+                                <p class="text-xs font-semibold text-gray-900">Tutar</p>
+              </div>
+                            <p class="text-lg font-bold text-gray-900 ml-6">${order.total || '0 ₺'}</p>
+            </div>
+
+                        <div class="mt-3 space-y-2">
+                            <button onclick="showOrderDetails('${order.siparis_id}')" class="w-full px-3 py-2 bg-blue-50 text-blue-600 rounded-xl hover:bg-blue-100 text-xs font-medium flex items-center justify-center">
+                                <span class="mr-1.5">📋</span>
+                                Detayları Gör
+                            </button>
+                            ${actionButtons}
+                        </div>
+            </div>
+        `;
+            }).join('');
+        }
+
+        function extractPersonCount(sizeStr) {
+            const match = sizeStr.match(/(\d+)/);
+            return match ? parseInt(match[1]) : 8;
+        }
+
+        async function approveOrder(orderId, cakeName) {
+            // orderId formatı: "#123" -> 123'e çevir
+            const siparisId = orderId.replace('#', '');
+
+            try {
+                const response = await fetch(`/admin/siparis/onayla/${siparisId}`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    let errorMessage = `HTTP ${response.status}`;
+                    try {
+                        const errorData = await response.json();
+                        if (errorData.message) errorMessage = errorData.message;
+                    } catch (e) {
+                        // JSON parse hatası veya text response
+                    }
+
+                    if (response.status === 401) {
+                        alert('Oturum süreniz dolmuş. Lütfen tekrar giriş yapın.');
+                        window.location.href = '/giris';
+                        return;
+                    }
+                    throw new Error(errorMessage);
+                }
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Zorla yenileme ile listeyi güncelle
+                    setTimeout(() => {
+                        loadOrders(true);
+                    }, 500);
+                } else {
+                    alert('Sipariş onaylanırken bir hata oluştu: ' + (data.message || 'Bilinmeyen hata'));
+                }
+            } catch (error) {
+                console.error('❌ Sipariş onaylanırken hata:', error);
+                alert(`Sipariş onaylanırken bir hata oluştu: ${error.message}`);
+            }
+        }
+
+        async function markAsReady(orderId) {
+            // Null check ekle
+            if (!orderId) {
+                console.error('❌ markAsReady: orderId null!');
+                alert('Hata: Sipariş ID bulunamadı!');
+                return;
+            }
+
+            // Session kontrolü yap ama başarısız olursa da devam et
+            const sessionValid = await checkAdminSession();
+            if (!sessionValid) {
+                console.log('⚠️ Session geçersiz ama işlem devam ediyor');
+            }
+
+            // orderId formatı: "#123" -> 123'e çevir
+            const siparisId = orderId.replace('#', '');
+            console.log(`🔄 Sipariş ${siparisId} hazır olarak işaretleniyor...`);
+
+            try {
+                const response = await fetch(`/admin/siparis/hazir/${siparisId}`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    let errorMessage = `HTTP ${response.status}`;
+                    try {
+                        const errorData = await response.json();
+                        if (errorData.message) errorMessage = errorData.message;
+                    } catch (e) {
+                        // JSON parse hatası
+                    }
+
+                    if (response.status === 401) {
+                        alert('Oturum süreniz dolmuş. Lütfen tekrar giriş yapın.');
+                        window.location.href = '/giris';
+                        return;
+                    }
+
+                    throw new Error(errorMessage);
+                }
+
+                const data = await response.json();
+
+                if (data.success) {
+                    console.log(`✅ Sipariş ${siparisId} başarıyla hazır olarak işaretlendi`);
+                    // Zorla yenileme ile listeyi güncelle
+                    setTimeout(() => {
+                        loadOrders(true);
+                    }, 500);
+                } else {
+                    console.error('❌ markAsReady Backend hatası:', data.message);
+                    alert('Sipariş durumu güncellenirken bir hata oluştu: ' + (data.message || 'Bilinmeyen hata'));
+                }
+            } catch (error) {
+                console.error('❌ Sipariş durumu güncellenirken hata:', error);
+                alert(`Sipariş durumu güncellenirken bir hata oluştu: ${error.message}`);
+            }
+        }
+
+        async function markAsDelivered(orderId) {
+            // Null check ekle
+            if (!orderId) {
+                console.error('❌ markAsDelivered: orderId null!');
+                alert('Hata: Sipariş ID bulunamadı!');
+                return;
+            }
+
+            // orderId formatı: "#123" -> 123'e çevir
+            const siparisId = orderId.replace('#', '');
+
+            try {
+                const response = await fetch(`/admin/siparis/teslim/${siparisId}`, {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error(`❌ HTTP Error: ${response.status} - ${errorText}`);
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Zorla yenileme ile listeyi güncelle
+                    setTimeout(() => {
+                        loadOrders(true);
+                    }, 500);
+                } else {
+                    console.error('❌ Backend hatası:', data.message);
+                    alert('Sipariş durumu güncellenirken bir hata oluştu: ' + (data.message || 'Bilinmeyen hata'));
+                }
+            } catch (error) {
+                console.error('❌ markAsDelivered fonksiyonu hatası:', error);
+                alert('Sipariş durumu güncellenirken bir hata oluştu. Lütfen konsolu kontrol edin.');
+            }
+        }
+
+        function showDekont(dekontUrl) {
+            // Path'i düzelt - eğer /uploads/ ile başlamıyorsa ekle
+            let finalUrl = dekontUrl;
+            if (dekontUrl && !dekontUrl.startsWith('/') && !dekontUrl.startsWith('http')) {
+                finalUrl = `/uploads/dekontlar/${dekontUrl}`;
+            } else if (dekontUrl && dekontUrl.startsWith('uploads/')) {
+                finalUrl = `/${dekontUrl}`;
+            }
+
+            document.getElementById('dekontImage').src = finalUrl;
+            document.getElementById('dekontModal').classList.remove('hidden');
+        }
+
+        function closeDekontModal() {
+            document.getElementById('dekontModal').classList.add('hidden');
+        }
+
+        // Bu fonksiyonlar butonlardan çağrılıyor - kart tıklama fonksiyonlarıyla aynı işi yapıyor
+        function showReadyModal(orderId, cakeName) {
+            showReadyConfirmModal(orderId, cakeName);
+        }
+
+        function closeReadyModal() {
+            document.getElementById('readyModal').classList.add('hidden');
+            currentOrderId = null;
+            currentCakeName = null;
+            currentModalType = null; // Modal tipini de temizle
+        }
+
+        function showDeliverModal(orderId, cakeName) {
+            showDeliverConfirmModal(orderId, cakeName);
+        }
+
+        function closeDeliverModal() {
+            document.getElementById('deliverModal').classList.add('hidden');
+            currentOrderId = null;
+            currentCakeName = null;
+        }
+
+        async function showMaterials(orderId, cakeName, personCount) {
+            currentOrderId = orderId;
+            currentCakeName = cakeName;
+            currentPersonCount = personCount;
+
+            // orderId'den # işaretini temizle (eğer varsa)
+            const cleanOrderId = orderId.toString().replace('#', '');
+
+            // allOrders array'inden siparişi bul
+            const order = allOrders.find(o => o.id === orderId || o.id === cleanOrderId);
+            const customer = order?.customer || {};
+
+            const header = document.getElementById('materialsHeader');
+            header.innerHTML = `
+                <p class="text-sm font-semibold text-gray-900">${customer.name || ''} - ${cakeName}</p>
+                <div class="flex justify-between mt-2 text-sm text-gray-600">
+                    <span>Sipariş: <strong>${personCount} Kişilik</strong></span>
+                    <span>Sipariş No: <strong>#${cleanOrderId}</strong></span>
+                </div>
+            `;
+
+            const materialsList = document.getElementById('materialsList');
+            materialsList.innerHTML = '<p class="text-gray-600">Rezerve malzemeler yükleniyor...</p>';
+
+            console.log(`📦 Rezervasyonlar çekiliyor: orderId=${orderId}, cleanOrderId=${cleanOrderId}`);
+
+            // API'den rezerve malzemeleri çek - temizlenmiş ID kullan
+            try {
+                const response = await fetch(`/api/orders/${cleanOrderId}/reservations`, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (!data.success) {
+                    throw new Error(data.message || 'Rezervasyonlar yüklenemedi');
+                }
+
+                const reservations = data.reservations || [];
+
+                if (reservations.length === 0) {
+                    materialsList.innerHTML = '<p class="text-gray-600">Bu sipariş için rezerve malzeme bulunmamaktadır.</p>';
+                } else {
+                    // Durum ikonları
+                    const durumIcons = {
+                        'aktif': '🟡',
+                        'kullanildi': '✅',
+                        'iptal': '❌'
+                    };
+
+                    const durumTexts = {
+                        'aktif': 'Rezerve Edildi',
+                        'kullanildi': 'Kullanıldı',
+                        'iptal': 'İptal Edildi'
+                    };
+
+                    const durumColors = {
+                        'aktif': 'bg-[#F59E0B]/10 border-[#F59E0B]/20 text-[#F59E0B]',
+                        'kullanildi': 'bg-[#10B981]/10 border-[#10B981]/20 text-[#10B981]',
+                        'iptal': 'bg-[#EF4444]/10 border-[#EF4444]/20 text-[#EF4444]'
+                    };
+
+                    materialsList.innerHTML = reservations.map(rezerve => {
+                        const durum = rezerve.durum || 'aktif';
+                        const icon = durumIcons[durum] || '📦';
+                        const durumText = durumTexts[durum] || durum;
+                        const colorClass = durumColors[durum] || 'bg-[#A855F7]/10 border-[#A855F7]/20';
+
+                        return `
+                            <div class="flex justify-between items-center p-3 ${colorClass} rounded-xl border">
+                                <div class="flex-1">
+                                    <p class="font-medium text-foreground">${rezerve.malzeme_adi}</p>
+                                    <div class="flex space-x-4 mt-1 text-sm text-muted-foreground">
+                                        <span>Rezerve: <strong>${parseFloat(rezerve.rezerve_miktar).toFixed(2)}</strong> ${rezerve.birim}</span>
+                                        <span class="flex items-center">
+                                            <span class="mr-1">${icon}</span>
+                                            ${durumText}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    // Sipariş durumu bilgisi ekle
+                    if (order && (order.status === 'Teslim Edildi' || order.statusType === 'teslim-edildi')) {
+                        materialsList.innerHTML += `
+                            <div class="mt-4 p-3 bg-[#10B981]/10 rounded-xl border border-[#10B981]/20 flex items-center">
+                                <span class="text-[#10B981] text-xl mr-2">✓</span>
+                                <p class="text-sm text-[#10B981]">Bu sipariş teslim edilmiştir.</p>
+                            </div>
+                        `;
+                    }
+                }
+            } catch (error) {
+                console.error('❌ Rezervasyonlar yüklenirken hata:', error);
+                materialsList.innerHTML = `
+                    <div class="p-3 bg-red-50 rounded-xl border border-red-200 text-red-600">
+                        <p class="font-medium">Hata!</p>
+                        <p class="text-sm mt-1">Rezerve malzemeler yüklenemedi: ${error.message}</p>
+                    </div>
+                `;
+            }
+
+            document.getElementById('materialsModal').classList.remove('hidden');
+        }
+
+        function closeMaterialsModal() {
+            document.getElementById('materialsModal').classList.add('hidden');
+            currentOrderId = null;
+            currentCakeName = null;
+            currentPersonCount = 0;
+        }
+
+        // Sipariş detaylarını göster
+        function showOrderDetails(siparisId) {
+            const order = allOrders.find(o => o.siparis_id == siparisId);
+
+            if (!order) {
+                alert('Sipariş bulunamadı');
+                return;
+            }
+
+            document.getElementById('orderDetailsTitle').textContent = `Sipariş Detayları #${String(siparisId).padStart(3, '0')}`;
+
+            const items = order.items || [];
+            const customer = order.customer || {};
+            const statusBadge = getStatusBadge(order.status || order.statusType || '');
+
+            document.getElementById('orderDetailsBody').innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Sol Kolon: Sipariş ve Müşteri Bilgileri -->
+                    <div class="space-y-6">
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 mb-3">📋 Sipariş Bilgileri</h4>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Sipariş No:</span>
+                                    <span class="font-medium">#${String(siparisId).padStart(3, '0')}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Sipariş Tarihi:</span>
+                                    <span class="font-medium">${order.date || '-'}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Teslim Tarihi:</span>
+                                    <span class="font-medium">${order.deliveryDate || '-'}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Durum:</span>
+                                    <span class="px-2 py-1 rounded-full text-xs font-medium ${statusBadge.class}">${statusBadge.text}</span>
+                                </div>
+                                <div class="flex justify-between font-semibold text-base pt-2 border-t">
+                                    <span>Toplam Tutar:</span>
+                                    <span class="text-green-600">${order.total || '0 ₺'}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 mb-3">👤 Müşteri Bilgileri</h4>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Ad Soyad:</span>
+                                    <span class="font-medium">${customer.name || 'Bilinmiyor'}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Telefon:</span>
+                                    <span class="font-medium">${customer.phone || 'Bilinmiyor'}</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Adres:</span>
+                                    <span class="font-medium text-right max-w-xs">${customer.address || 'Bilinmiyor'}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        ${order.aciklama ? `
+                        <div class="bg-yellow-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 mb-3">📝 Sipariş Notu</h4>
+                            <p class="text-sm text-gray-700">${order.aciklama}</p>
+                        </div>
+                        ` : ''}
+
+                        ${order.ozel_yazi ? `
+                        <div class="bg-pink-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 mb-3">🎂 Pasta Üzeri Yazı</h4>
+                            <p class="text-lg text-pink-600 font-medium italic">"${order.ozel_yazi}"</p>
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Sağ Kolon: Ürün Detayları -->
+                    <div>
+                        <div class="bg-green-50 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 mb-4">🎂 Ürün Detayları</h4>
+                            <div class="space-y-4">
+                                ${items.map(item => `
+                                    <div class="bg-white rounded-lg p-4 border border-green-200">
+                                        <div class="flex items-start space-x-4">
+                                            <img src="${item.image || 'https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=200'}" 
+                                                 alt="${item.name}" 
+                                                 class="w-16 h-16 rounded-lg object-cover"
+                                                 onerror="this.src='https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=200'">
+                                            <div class="flex-1">
+                                                <h5 class="font-semibold text-gray-900 mb-2">${item.name}</h5>
+                                                <div class="space-y-1 text-sm text-gray-600">
+                                                    ${item.size ? `<p><span class="font-medium">📏 Boyut:</span> ${item.size}</p>` : ''}
+                                                    <p><span class="font-medium">📦 Adet:</span> ${item.adet || 1}</p>
+                                                    <p><span class="font-medium">🍰 Krema:</span> ${item.krema || 'Seçilmedi'}</p>
+                                                    ${item.meyve1 ? `<p><span class="font-medium">🍓 Meyve:</span> ${item.meyve1}${item.meyve2 ? ', ' + item.meyve2 : ''}</p>` : ''}
+                                                    <p class="font-semibold text-green-600"><span class="font-medium text-gray-600">💰 Fiyat:</span> ${parseFloat(item.birim_fiyat || item.price || 0).toFixed(2)} ₺</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('orderDetailsModal').classList.remove('hidden');
+        }
+
+        function closeOrderDetailsModal() {
+            document.getElementById('orderDetailsModal').classList.add('hidden');
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+        // Kart tıklama fonksiyonları - kullanıcının istediği modal'lar
+        // Akış: Yeni Sipariş -> Hazırlanıyor -> Hazırlandı -> Teslim Edildi
+
+        // Modal tipi için global değişken
+        let currentModalType = null;
+
+        // 1. Yeni Sipariş -> Hazırlanıyor (Hazırlanıyor mu?)
+        function showPreparingConfirmModal(orderId, cakeName) {
+            console.log('🔍 showPreparingConfirmModal çağrıldı');
+            console.log('   - orderId:', orderId);
+            console.log('   - cakeName:', cakeName);
+
+            currentOrderId = orderId;
+            currentCakeName = cakeName;
+            currentModalType = 'preparing'; // Modal tipini set et
+
+            document.getElementById('readyModalText').textContent = `${cakeName} - Siparişi Onaylıyor Musunuz?`;
+            document.getElementById('modalConfirmText').textContent = 'Evet, Onayla';
+            document.getElementById('readyModal').classList.remove('hidden');
+
+            console.log('✅ Preparing modal gösterildi');
+        }
+
+        // Global olarak erişilebilir hale getir
+        window.showPreparingConfirmModal = showPreparingConfirmModal;
+
+        // 2. Hazırlanıyor -> Hazırlandı (Hazırlandı mı?)
+        function showReadyConfirmModal(orderId, cakeName) {
+            console.log('🔍 showReadyConfirmModal çağrıldı');
+
+            currentOrderId = orderId;
+            currentCakeName = cakeName;
+            currentModalType = 'ready'; // Modal tipini set et
+
+            document.getElementById('readyModalText').textContent = `${cakeName} pastası hazırlandı mı? Onayladığınızda sipariş "Hazırlandı" durumuna geçecektir.`;
+            document.getElementById('modalConfirmText').textContent = 'Evet, Hazır';
+            document.getElementById('readyModal').classList.remove('hidden');
+
+            console.log('✅ Ready modal gösterildi');
+        }
+
+        // 3. Hazırlandı -> Teslim Edildi (Teslim edildi mi?)
+        function showDeliverConfirmModal(orderId, cakeName) {
+            currentOrderId = orderId;
+            currentCakeName = cakeName;
+
+            document.getElementById('deliverModalText').textContent = `${cakeName} siparişi teslim edildi mi? Onayladığınızda sipariş "Teslim Edildi" durumuna geçecektir.`;
+            document.getElementById('deliverModal').classList.remove('hidden');
+        }
+
+        // Global olarak erişilebilir hale getir
+        window.showReadyConfirmModal = showReadyConfirmModal;
+        window.showDeliverConfirmModal = showDeliverConfirmModal;
+
+        // Modal onay fonksiyonları - her durum için ayrı fonksiyon
+        function confirmPreparing() {
+            console.log('🔍 confirmPreparing çağrıldı (Yeni Sipariş -> Hazırlanıyor)');
+
+            if (!currentOrderId) {
+                console.error('❌ currentOrderId null!');
+                closeReadyModal();
+                return;
+            }
+
+            const orderIdToProcess = currentOrderId;
+            const cakeNameToProcess = currentCakeName;
+
+            console.log('✅ approveOrder çağrılıyor...');
+            closeReadyModal();
+            approveOrder(orderIdToProcess, cakeNameToProcess || 'Pasta');
+        }
+
+        function confirmReady() {
+            console.log('🔍 confirmReady çağrıldı (Hazırlanıyor -> Hazır)');
+
+            if (!currentOrderId) {
+                console.error('❌ currentOrderId null!');
+                closeReadyModal();
+                return;
+            }
+
+            const orderIdToProcess = currentOrderId;
+
+            console.log('✅ markAsReady çağrılıyor...');
+            closeReadyModal();
+            markAsReady(orderIdToProcess);
+        }
+
+        // Modal onay handler'ı - modal tipine göre doğru fonksiyonu çağır
+        function handleModalConfirm() {
+            console.log('🔍 handleModalConfirm çağrıldı, modalType:', currentModalType);
+
+            if (currentModalType === 'preparing') {
+                confirmPreparing();
+            } else if (currentModalType === 'ready') {
+                confirmReady();
+            } else {
+                console.error('❌ Bilinmeyen modal tipi:', currentModalType);
+                closeReadyModal();
+            }
+        }
+
+        function confirmDeliver() {
+            if (!currentOrderId) {
+                alert('Hata: Sipariş ID bulunamadı!');
+                return;
+            }
+
+            // currentOrderId'yi kaydet (closeDeliverModal null yapacak)
+            const orderIdToDeliver = currentOrderId;
+
+            closeDeliverModal();
+            markAsDelivered(orderIdToDeliver);
+        }
+
+        // Close modals on outside click
+        document.getElementById('readyModal')?.addEventListener('click', function (e) {
+            if (e.target === this) closeReadyModal();
+        });
+        document.getElementById('deliverModal')?.addEventListener('click', function (e) {
+            if (e.target === this) closeDeliverModal();
+        });
+        document.getElementById('dekontModal')?.addEventListener('click', function (e) {
+            if (e.target === this) closeDekontModal();
+        });
+        document.getElementById('materialsModal')?.addEventListener('click', function (e) {
+            if (e.target === this) closeMaterialsModal();
+        });
+        document.getElementById('orderDetailsModal')?.addEventListener('click', function (e) {
+            if (e.target === this) closeOrderDetailsModal();
+        });
+
+
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🔄 Admin siparişler sayfası yükleniyor...');
+
+            // Session kontrolünü geçici olarak tamamen devre dışı bırak
+            console.log('⚠️ Session kontrolü devre dışı - siparişler direkt yükleniyor');
+            // const sessionValid = await checkAdminSession();
+            // if (!sessionValid) {
+            //     console.log('⚠️ Session geçersiz ama siparişler yüklenmeye devam ediliyor');
+            //     setTimeout(() => {
+            //         if (confirm('Oturum süreniz dolmuş olabilir. Giriş sayfasına gitmek ister misiniz?')) {
+            //             window.location.href = '/giris';
+            //         }
+            //     }, 2000);
+            // }
+
+            clearOldOrders(); // Eski verileri temizle
+            loadOrders(true); // Backend'den yükle (zorla yenileme)
+
+        });
+
+        // Sayfa görünür olduğunda siparişleri yenile (yeni siparişler için)
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                loadOrders(true); // Zorla yenileme
+            }
+        });
+
+        // Periyodik olarak siparişleri ve stok uyarılarını yenile (15 saniyede bir - daha sık)
+        setInterval(() => {
+            loadOrders(true); // Zorla yenileme
+
+        }, 15000); // 15 saniye
+
+        // Event listener ekle (alternatif çözüm)
+        document.addEventListener('click', function (e) {
+            const orderCard = e.target.closest('.order-card');
+            if (orderCard) {
+                const action = orderCard.getAttribute('data-action');
+                const orderId = orderCard.getAttribute('data-order-id');
+                const cakeName = orderCard.getAttribute('data-cake-name');
+
+                if (action === 'preparing') {
+                    e.stopPropagation();
+                    showPreparingConfirmModal(orderId, cakeName);
+                } else if (action === 'ready') {
+                    e.stopPropagation();
+                    showReadyConfirmModal(orderId, cakeName);
+                } else if (action === 'deliver') {
+                    e.stopPropagation();
+                    showDeliverConfirmModal(orderId, cakeName);
+                }
+            }
+        });
+    </script>
+    <script src="/api.js"></script>
+    <script src="/script.js"></script>
+    <script src="/fix_system.js"></script>
+    <script src="/admin_fix.js"></script>
+</body>
+
+</html>

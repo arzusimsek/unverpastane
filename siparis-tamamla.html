@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siparişi Tamamla | Ünver Pasta&Kafe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="index.html">
+                <img src="/logo.jpeg" class="logo" alt="Ünver Pasta&Kafe">
+            </a>
+        </div>
+
+        <div class="nav-right">
+            <a href="index.html" class="nav-link">Ana Sayfa</a>
+            <a href="siparislerim.html" class="nav-link" id="siparislerimLink">Siparişlerim</a>
+            <a href="giris.html" class="nav-link" id="girisYapLink">Giriş Yap</a>
+            <a href="hesabim.html" class="nav-link" id="hesabimLink" style="display: none;">Hesabım</a>
+            <a href="javascript:void(0);" class="nav-link" id="cikisYapLink" style="display: none;"
+                onclick="logout()">Çıkış Yap</a>
+
+            <div class="cart-icon-wrapper">
+                <svg class="cart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#444"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="8" cy="21" r="1"></circle>
+                    <circle cx="19" cy="21" r="1"></circle>
+                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.72a2 2 0 0 0 2-1.58L23 6H6"></path>
+                </svg>
+                <span class="cart-badge">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SİPARİŞ TAMAMLA SAYFASI -->
+    <div class="checkout-page">
+        <a href="sepet.html" class="back-link">← Sepete Geri Dön</a>
+
+        <h1 class="checkout-title">Siparişi Tamamla</h1>
+        <p class="checkout-subtitle">Sipariş bilgilerinizi ve kart bilgilerinizi girin.</p>
+
+        <div class="checkout-layout">
+            <!-- Sol - Form -->
+            <div class="checkout-form-section">
+
+                <!-- Kişisel Bilgiler -->
+                <div class="checkout-card">
+                    <h3 class="checkout-card-title">Kişisel Bilgiler</h3>
+
+                    <div class="form-group">
+                        <label for="customerName">İsim Soyisim *</label>
+                        <input type="text" id="customerName" placeholder="Adınız ve soyadınız" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customerEmail">E-posta *</label>
+                        <input type="email" id="customerEmail" placeholder="ornek@email.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customerPhone">Telefon Numarası *</label>
+                        <input type="tel" id="customerPhone" placeholder="0532 123 45 67" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customerAddress">Adres *</label>
+                        <input type="text" id="customerAddress" placeholder="Adres bilgileriniz" required>
+                    </div>
+
+                </div>
+
+                <!-- Ödeme Bilgileri -->
+                <div class="checkout-card">
+                    <h3 class="checkout-card-title">Ödeme Bilgileri</h3>
+
+                    <div class="card-info-section">
+                        <div class="form-group">
+                            <label for="cardNumber">Kart Numarası *</label>
+                            <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19"
+                                required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cardHolder">Kart Sahibinin Adı Soyadı *</label>
+                            <input type="text" id="cardHolder" placeholder="AD SOYAD" required>
+                        </div>
+
+                        <div class="card-details-row">
+                            <div class="form-group">
+                                <label for="cardExpiry">Son Kullanma Tarihi *</label>
+                                <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cardCVV">CVV *</label>
+                                <input type="text" id="cardCVV" placeholder="123" maxlength="4" required>
+                            </div>
+                        </div>
+
+                        <div class="payment-security-note">
+                            <p>🔒 Kart bilgileriniz güvenli bir şekilde işlenmektedir.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="submit-order-btn" onclick="submitOrder()" id="submitBtn">
+                    Siparişi Onayla
+                </button>
+            </div>
+
+            <!-- Sağ - Sipariş Özeti -->
+            <div class="checkout-summary-section">
+                <div class="checkout-summary-card">
+                    <h3 class="summary-title">Sipariş Özeti</h3>
+
+                    <div id="checkoutItems" class="checkout-items">
+                        <!-- Ürünler buraya gelecek -->
+                    </div>
+
+                    <div class="summary-divider"></div>
+
+                    <div class="summary-row total">
+                        <span>Toplam</span>
+                        <span id="checkoutTotalBottom">0 ₺</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sipariş Başarılı Modal -->
+    <div id="successModal" class="modal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content success-modal">
+            <div class="success-icon">✅</div>
+            <h2>Siparişiniz Alındı!</h2>
+            <p class="success-message">Sipariş numaranız: <strong id="orderNumber"></strong></p>
+            <p class="success-info">Siparişiniz alındı. En kısa sürede size bilgi verilecektir.</p>
+
+            <div class="success-actions">
+                <a href="siparislerim.html" class="primary-btn">Siparişlerimi Gör</a>
+                <a href="index.html" class="secondary-btn">Alışverişe Devam Et</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mesaj Kutusu -->
+    <div id="message-box" class="message-box"></div>
+
+    <script src="script.js"></script>
+    <script>
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkLogin();
+            loadUserInfo();
+            renderCheckoutItems();
+            updateCartBadge();
+            updateAccountLink();
+            updateNavbarAuthStatus(); // Navbar giriş durumunu kontrol et
+            initCardInputs(); // Kart bilgileri formatlama
+        });
+
+        async function checkLogin() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+            if (cart.length === 0) {
+                window.location.href = 'sepet.html';
+                return;
+            }
+
+            // Backend session kontrolü yap
+            try {
+                const response = await fetch('/api/auth/status', {
+                    credentials: 'include'
+                });
+
+                if (!response.ok) {
+                    window.location.href = 'giris.html';
+                    return;
+                }
+
+                const data = await response.json();
+
+                if (!data.loggedIn) {
+                    window.location.href = 'giris.html';
+                    return;
+                }
+
+                // Giriş yapılmış - devam et
+                console.log('✅ Kullanıcı giriş yapmış - Sipariş tamamlama sayfasına erişim izni verildi');
+            } catch (error) {
+                console.error('Giriş kontrolü hatası:', error);
+                window.location.href = 'giris.html';
+            }
+        }
+
+        function loadUserInfo() {
+            const name = localStorage.getItem('userName');
+            const email = localStorage.getItem('userEmail');
+            const phone = localStorage.getItem('userPhone');
+            const address = localStorage.getItem('userAddress');
+
+            if (name) document.getElementById('customerName').value = name;
+            if (email) document.getElementById('customerEmail').value = email;
+            if (phone) document.getElementById('customerPhone').value = phone;
+            if (address) document.getElementById('customerAddress').value = address;
+        }
+
+        function renderCheckoutItems() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const checkoutItems = document.getElementById('checkoutItems');
+
+            if (cart.length === 0) return;
+
+            checkoutItems.innerHTML = '';
+            let subtotal = 0;
+
+            cart.forEach(item => {
+                subtotal += item.price;
+
+                const deliveryDate = item.deliveryDate ? new Date(item.deliveryDate).toLocaleDateString('tr-TR') : '-';
+                const itemEl = document.createElement('div');
+                itemEl.className = 'checkout-item';
+                itemEl.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="checkout-item-img">
+                    <div class="checkout-item-info">
+                        <h4>${item.name}</h4>
+                        <p>📅 Teslim: ${deliveryDate}</p>
+                        <span class="checkout-item-price">${item.price} ₺</span>
+                    </div>
+                `;
+                checkoutItems.appendChild(itemEl);
+            });
+
+            document.getElementById('checkoutTotalBottom').textContent = subtotal + ' ₺';
+            document.getElementById('checkoutTotal').textContent = subtotal + ' ₺';
+        }
+
+        // Kart numarası formatlama (1234 5678 9012 3456)
+        function formatCardNumber(value) {
+            const cleaned = value.replace(/\s/g, '');
+            const match = cleaned.match(/.{1,4}/g);
+            return match ? match.join(' ') : cleaned;
+        }
+
+        // Son kullanma tarihi formatlama (MM/YY)
+        function formatExpiryDate(value) {
+            const cleaned = value.replace(/\D/g, '');
+            if (cleaned.length >= 2) {
+                return cleaned.substring(0, 2) + '/' + cleaned.substring(2, 4);
+            }
+            return cleaned;
+        }
+
+        // Kart bilgileri formatlama event listener'ları
+        function initCardInputs() {
+            const cardNumberInput = document.getElementById('cardNumber');
+            const cardExpiryInput = document.getElementById('cardExpiry');
+            const cardCVVInput = document.getElementById('cardCVV');
+            const cardHolderInput = document.getElementById('cardHolder');
+
+            // Kart numarası formatlama
+            if (cardNumberInput) {
+                cardNumberInput.addEventListener('input', function (e) {
+                    e.target.value = formatCardNumber(e.target.value);
+                });
+            }
+
+            // Son kullanma tarihi formatlama
+            if (cardExpiryInput) {
+                cardExpiryInput.addEventListener('input', function (e) {
+                    e.target.value = formatExpiryDate(e.target.value);
+                });
+            }
+
+            // CVV sadece rakam
+            if (cardCVVInput) {
+                cardCVVInput.addEventListener('input', function (e) {
+                    e.target.value = e.target.value.replace(/\D/g, '');
+                });
+            }
+
+            // Kart sahibi adı büyük harfe çevir
+            if (cardHolderInput) {
+                cardHolderInput.addEventListener('input', function (e) {
+                    e.target.value = e.target.value.toUpperCase();
+                });
+            }
+        }
+
+        // Kart bilgileri validasyonu
+        function validateCardInfo() {
+            const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
+            const cardHolder = document.getElementById('cardHolder').value.trim();
+            const cardExpiry = document.getElementById('cardExpiry').value;
+            const cardCVV = document.getElementById('cardCVV').value;
+
+            // Kart numarası kontrolü (16 haneli)
+            if (cardNumber.length !== 16 || !/^\d{16}$/.test(cardNumber)) {
+                showMessage('Geçerli bir kart numarası giriniz (16 haneli)', 'error');
+                return false;
+            }
+
+            // Kart sahibi kontrolü
+            if (cardHolder.length < 3) {
+                showMessage('Kart sahibinin adını giriniz', 'error');
+                return false;
+            }
+
+            // Son kullanma tarihi kontrolü (MM/YY formatında)
+            const expiryRegex = /^(0[1-9]|1[0-2])\/\d{2}$/;
+            if (!expiryRegex.test(cardExpiry)) {
+                showMessage('Geçerli bir son kullanma tarihi giriniz (MM/YY)', 'error');
+                return false;
+            }
+
+            // CVV kontrolü (3 veya 4 haneli)
+            if (cardCVV.length < 3 || cardCVV.length > 4 || !/^\d+$/.test(cardCVV)) {
+                showMessage('Geçerli bir CVV giriniz (3-4 haneli)', 'error');
+                return false;
+            }
+
+            return true;
+        }
+
+        async function submitOrder() {
+            const name = document.getElementById('customerName').value.trim();
+            const email = document.getElementById('customerEmail').value.trim();
+            const phone = document.getElementById('customerPhone').value.trim();
+            const address = document.getElementById('customerAddress').value.trim();
+
+            if (!name || !email || !phone || !address) {
+                showMessage('Lütfen tüm zorunlu alanları doldurun', 'error');
+                return;
+            }
+
+            // Kart bilgilerini kontrol et
+            if (!validateCardInfo()) {
+                return;
+            }
+
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            if (cart.length === 0) {
+                showMessage('Sepetiniz boş', 'error');
+                return;
+            }
+
+            // Loading göster
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.textContent;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Gönderiliyor...';
+
+            try {
+                // Tüm sepet ürünlerini işle
+                let subtotal = 0;
+                cart.forEach(cartItem => {
+                    subtotal += cartItem.price || 0;
+                });
+
+                // FormData oluştur - Tüm bilgileri doğru şekilde gönder
+                const formData = new FormData();
+
+                // Sepet verilerini detaylı logla
+                console.log('📦 Sepet verileri (tam):', JSON.stringify(cart, null, 2));
+
+                // Her ürün için items array oluştur
+                const items = cart.map((item, index) => {
+                    console.log(`📦 Item ${index}:`, JSON.stringify(item, null, 2));
+
+                    // Ürün ID'yi bul - TÜM olası alan adlarını dene
+                    const urunId = item.id ||
+                        item.productId ||
+                        item.urun_id ||
+                        item.product_id ||
+                        item.varyasyon_id ||
+                        item.size_varyasyon_id ||
+                        (item.name && item.name.toLowerCase().includes('kurabiye') ? '999' : null) || // Geçici çözüm
+                        null;
+
+                    console.log(`   - urunId bulundu: ${urunId} (item.id=${item.id}, item.productId=${item.productId})`);
+
+                    if (!urunId) {
+                        console.error(`❌ Item ${index} için Ürün ID bulunamadı!`);
+                        console.error(`   - Item keys:`, Object.keys(item));
+                        console.error(`   - Item full:`, item);
+                        // Hata fırlatma, sadece logla ve devam et
+                    }
+
+                    // Adet bilgisini hesapla - quantity_grams veya quantity_piece varsa onu kullan
+                    let adet = 1;
+                    if (item.quantity_grams) {
+                        // Gramaj varsa, 500gr = 1 adet kabul et (veya istersen farklı bir mantık)
+                        adet = Math.ceil(item.quantity_grams / 500);
+                    } else if (item.quantity_piece) {
+                        adet = parseInt(item.quantity_piece) || 1;
+                    } else if (item.adet) {
+                        adet = parseInt(item.adet) || 1;
+                    }
+
+                    console.log('🛒 Sipariş Kalemi:', {
+                        urun_id: urunId,
+                        krema_id: item.cream_id,
+                        krema_ad: item.cream,
+                        item_raw: item
+                    });
+
+                    return {
+                        urun_id: urunId ? urunId.toString() : null,
+                        varyasyon_id: item.size_varyasyon_id || item.varyasyon_id || null,
+                        adet: adet,
+                        boyut: item.size || item.boyut || '',
+                        krema: item.cream_id || item.krema_id || item.krema || item.cream || null,
+                        meyve1: item.fruit1_id || item.meyve1_id || item.meyve1 || item.fruit1 || null,
+                        meyve2: item.fruit2_id || item.meyve2_id || item.meyve2 || item.fruit2 || null,
+                        birim_fiyat: item.price || 0,
+                        toplam_tutar: item.price || 0,
+                        ozel_yazi: item.ozel_yazi || '',
+                        aciklama: item.note || '',
+                        teslim_tarihi: item.deliveryDate || '',
+                        quantity_grams: item.quantity_grams || null,
+                        quantity_piece: item.quantity_piece || null
+                    };
+                });
+
+                // Items array'i JSON string olarak gönder
+                formData.append('items', JSON.stringify(items));
+
+                // İlk ürünün bilgilerini de ayrıca gönder (geriye dönük uyumluluk için)
+                const firstItem = cart[0];
+                const urunId = firstItem.id ||
+                    firstItem.productId ||
+                    firstItem.urun_id ||
+                    firstItem.product_id ||
+                    firstItem.varyasyon_id ||
+                    firstItem.size_varyasyon_id ||
+                    null;
+
+                console.log('📦 İlk ürün ID kontrolü:', {
+                    'item.id': firstItem.id,
+                    'item.productId': firstItem.productId,
+                    'item.urun_id': firstItem.urun_id,
+                    'item.product_id': firstItem.product_id,
+                    'item.varyasyon_id': firstItem.varyasyon_id,
+                    'item.size_varyasyon_id': firstItem.size_varyasyon_id,
+                    'bulunan urunId': urunId
+                });
+
+                if (!urunId) {
+                    console.error('❌ İlk ürün ID bulunamadı!');
+                    console.error('   - Cart:', JSON.stringify(cart, null, 2));
+                    console.error('   - First item keys:', Object.keys(firstItem));
+                    console.error('   - First item full:', firstItem);
+
+                    // Daha açıklayıcı hata mesajı
+                    const errorMsg = `Ürün ID bulunamadı. Sepetinizdeki "${firstItem.name || 'Ürün'}" için ID bilgisi eksik. ` +
+                        `Lütfen sepeti temizleyip ürünleri tekrar ekleyin.`;
+                    throw new Error(errorMsg);
+                }
+
+                formData.append('urun_id', urunId.toString());
+
+                // Varyasyon ID'sini de gönder (boyut seçimi için)
+                const varyasyonId = firstItem.size_varyasyon_id || firstItem.varyasyon_id;
+                if (varyasyonId) {
+                    formData.append('varyasyon_id', varyasyonId.toString());
+                }
+
+                // İlk ürünün diğer bilgilerini de gönder (geriye dönük uyumluluk için)
+                // Boyut - string olarak gönder (örn: "8 Kişilik" veya "Orta")
+                const boyutStr = firstItem.size || firstItem.boyut || '';
+                if (boyutStr) {
+                    formData.append('boyut', boyutStr);
+                }
+
+                // Krema ID - integer olarak gönder
+                const kremaId = firstItem.cream_id || firstItem.krema_id;
+                if (kremaId) {
+                    formData.append('krema', kremaId.toString());
+                }
+
+                // Meyve ID'leri - integer olarak gönder
+                const meyve1Id = firstItem.fruit1_id || firstItem.meyve1_id;
+                if (meyve1Id) {
+                    formData.append('meyve1', meyve1Id.toString());
+                }
+
+                const meyve2Id = firstItem.fruit2_id || firstItem.meyve2_id;
+                if (meyve2Id) {
+                    formData.append('meyve2', meyve2Id.toString());
+                }
+
+                // Açıklama / Notlar
+                const aciklama = firstItem.note || cart[0]?.note || '';
+                if (aciklama) {
+                    formData.append('aciklama', aciklama);
+                }
+
+                // Teslim tarihi
+                const teslimTarihi = firstItem.deliveryDate || cart[0]?.deliveryDate || '';
+                if (teslimTarihi) {
+                    formData.append('teslim_tarihi', teslimTarihi);
+                }
+
+                // Toplam tutar
+                formData.append('toplam_tutar', subtotal.toString());
+
+                // Özel yazı
+                const ozelYazi = firstItem.ozel_yazi || '';
+                if (ozelYazi) {
+                    formData.append('ozel_yazi', ozelYazi);
+                }
+
+                // Kart bilgileri
+                const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g, '');
+                const cardHolder = document.getElementById('cardHolder').value.trim();
+                const cardExpiry = document.getElementById('cardExpiry').value;
+                const cardCVV = document.getElementById('cardCVV').value;
+
+                formData.append('kart_numarasi', cardNumber);
+                formData.append('kart_sahibi', cardHolder);
+                formData.append('kart_son_kullanim', cardExpiry);
+                formData.append('kart_cvv', cardCVV);
+                formData.append('odeme_yontemi', 'kredi_karti'); // Ödeme yöntemi artık kredi kartı
+
+                console.log('📤 Sipariş gönderiliyor (FormData)...');
+                console.log('   - Cart items:', cart);
+                console.log('   - Items array:', items);
+                console.log('   - urun_id:', urunId);
+                console.log('   - toplam_tutar:', subtotal);
+                console.log('   - Ödeme yöntemi: kredi_karti');
+
+                // Backend'e sipariş gönder
+                const response = await fetch('/siparis-olustur', {
+                    method: 'POST',
+                    credentials: 'include', // Session cookie'lerini gönder
+                    body: formData
+                });
+
+                console.log('📥 Response alındı:', response.status, response.statusText);
+
+                // MUTLAKA JSON beklemeli
+                let data;
+                try {
+                    const responseText = await response.text();
+                    console.log('📦 Response text:', responseText);
+
+                    if (!responseText || responseText.trim().length === 0) {
+                        throw new Error('Backend\'den boş yanıt alındı');
+                    }
+
+                    data = JSON.parse(responseText);
+                } catch (parseError) {
+                    console.error('❌ JSON parse hatası:', parseError);
+                    throw new Error('Backend\'den geçersiz yanıt alındı: ' + parseError.message);
+                }
+
+                console.log('📦 Parsed data:', data);
+
+                if (!response.ok) {
+                    throw new Error(data.message || `HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                if (!data.success) {
+                    throw new Error(data.message || 'Sipariş oluşturulamadı');
+                }
+
+                // Başarılı - Sepeti temizle
+                localStorage.removeItem('cart');
+
+                // Başarı mesajı göster
+                showMessage('Sipariş başarıyla oluşturuldu!', 'success');
+
+                // Hemen siparişlerim sayfasına yönlendir
+                window.location.href = '/siparislerim.html';
+
+            } catch (error) {
+                console.error('❌ Sipariş oluşturma hatası:', error);
+                console.error('❌ Hata mesajı:', error.message);
+                console.error('❌ Hata detayı:', error.stack);
+
+                let errorMessage = 'Sipariş oluşturulurken bir hata oluştu.';
+                if (error.message) {
+                    errorMessage += ' ' + error.message;
+                }
+
+                showMessage(errorMessage, 'error');
+
+                // Buton durumunu geri al
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText || 'Siparişi Gönder';
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

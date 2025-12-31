@@ -1,0 +1,33 @@
+{
+  "name": "keskinfirin",
+  "version": "1.0.0",
+  "description": "Keskin Fırın - Full Stack Web Application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": [
+    "express",
+    "mysql",
+    "e-commerce"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.13.2",
+    "axios-cookiejar-support": "^6.0.5",
+    "bcrypt": "^5.1.1",
+    "express": "^4.22.1",
+    "express-session": "^1.18.2",
+    "form-data": "^4.0.5",
+    "mongodb": "^7.0.0",
+    "multer": "^2.0.2",
+    "mysql2": "^3.15.3",
+    "node-fetch": "^2.7.0",
+    "tough-cookie": "^6.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.11"
+  }
+}

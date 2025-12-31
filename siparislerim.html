@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siparişlerim | Ünver Pasta&Kafe</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .order-payment-section,
+        .order-special-section,
+        .order-note-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .order-payment-section h3,
+        .order-special-section h3,
+        .order-note-section h3 {
+            margin: 0 0 12px 0;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .payment-info p,
+        .special-text p,
+        .order-note p {
+            margin: 8px 0;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .text-green {
+            color: #10B981;
+            font-weight: 600;
+        }
+
+        .text-orange {
+            color: #F59E0B;
+            font-weight: 600;
+        }
+
+        .special-text {
+            background: #fff3cd;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .special-text p {
+            font-style: italic;
+            color: #856404;
+            margin: 0;
+        }
+
+        .order-note {
+            background: #e8f4fd;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #3B82F6;
+        }
+
+        .order-note p {
+            color: #1e40af;
+            margin: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="index.html">
+                <img src="/logo.jpeg" alt="Ünver Pasta&Kafe" class="logo-image" style="height: 60px; width: auto;">
+            </a>
+        </div>
+        <div class="nav-right">
+            <a href="index.html" class="nav-link">Ana Sayfa</a>
+            <a href="siparislerim.html" class="nav-link nav-active" id="siparislerimLink">Siparişlerim</a>
+
+            <a href="giris.html" class="nav-link" id="girisYapLink">Giriş Yap</a>
+            <a href="hesabim.html" class="nav-link" id="hesabimLink" style="display: none;">Hesabım</a>
+            <a href="javascript:void(0);" class="nav-link" id="cikisYapLink" style="display: none;"
+                onclick="logout()">Çıkış Yap</a>
+
+            <div class="cart-icon-wrapper">
+                <svg class="cart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#444"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <span class="cart-badge">0</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MINI SEPET -->
+    <div id="miniCart" class="mini-cart">
+        <div class="mini-cart-content">
+            <p class="empty-mini-cart">Sepetiniz boş</p>
+            <a href="index.html" class="browse-link">Ürünlere göz atın →</a>
+        </div>
+    </div>
+
+    <!-- SAYFA İÇERİĞİ -->
+    <div class="orders-page-new">
+        <!-- Başlık -->
+        <div class="orders-page-header">
+            <h1>Siparişlerim</h1>
+            <p>Geçmiş ve aktif siparişlerinizi buradan takip edebilirsiniz.</p>
+        </div>
+
+        <!-- Siparişler -->
+        <div id="ordersContainer" class="orders-list"></div>
+
+        <!-- Sipariş yoksa -->
+        <div id="noOrdersState" class="empty-orders-state" style="display: none;">
+            <div class="empty-icon">🛒</div>
+            <h3>Henüz siparişiniz yok</h3>
+            <p>İlk siparişinizi vermek için lezzetli pastalarımıza göz atın</p>
+            <a href="index.html" class="browse-btn">Alışverişe Başla</a>
+        </div>
+    </div>
+
+    <!-- SİPARİŞ DETAY MODAL -->
+    <div id="orderModal" class="order-modal">
+        <div class="order-modal-backdrop"></div>
+        <div class="order-modal-dialog">
+            <div class="order-modal-header">
+                <div>
+                    <div class="order-modal-title" id="modalOrderTitle">Sipariş Detayları</div>
+                    <div class="order-modal-subtitle">Siparişinizin tüm detaylarını aşağıda görebilirsiniz.</div>
+                </div>
+                <button class="order-modal-close">&times;</button>
+            </div>
+            <div class="order-modal-body" id="modalOrderBody"></div>
+        </div>
+    </div>
+
+    <div id="message-box" class="message-box"></div>
+
+    <script src="/script.js"></script>
+    <script>
+        // Siparişleri backend'den yükle
+        async function loadOrdersFromBackend(timestamp = null) {
+            try {
+                // Cache bypass için timestamp ekle
+                const url = timestamp ? `/api/orders/my-orders?t=${timestamp}` : '/api/orders/my-orders';
+
+                console.log(`📡 Backend'e istek gönderiliyor: ${url}`);
+
+                const response = await fetch(url, {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Cache-Control': 'no-cache'
+                    }
+                });
+
+                if (!response.ok) {
+                    console.error(`❌ HTTP Hatası: ${response.status} ${response.statusText}`);
+                    if (response.status === 401) {
+                        console.error('❌ Giriş yapılmamış! Giriş sayfasına yönlendiriliyor...');
+                        // Giriş yapılmamış, giriş sayfasına yönlendir
+                        window.location.href = '/giris.html';
+                        return [];
+                    }
+                    const errorText = await response.text();
+                    console.error(`❌ Backend hatası: ${errorText}`);
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                console.log('📦 Backend yanıtı:', data);
+
+                if (data.success && data.orders) {
+                    console.log(`✅ ${data.orders.length} adet sipariş yüklendi`);
+                    console.log('📋 Siparişler:', data.orders);
+                    return data.orders;
+                } else {
+                    console.warn('⚠️ Backend\'den sipariş verisi alınamadı');
+                    console.warn('   - Success:', data.success);
+                    console.warn('   - Orders:', data.orders);
+                    console.warn('   - Message:', data.message);
+                    return [];
+                }
+            } catch (error) {
+                console.error('❌ Siparişler yüklenirken hata:', error);
+                return [];
+            }
+        }
+
+        // Backend'den gelen siparişleri frontend formatına çevir
+        function formatBackendOrders(backendOrders) {
+            if (!backendOrders || backendOrders.length === 0) {
+                return [];
+            }
+
+            return backendOrders.map(order => {
+                // Durum eşleştirme - Artık onay bekleme yok, direkt hazırlanıyor
+                let status = 'Siparişiniz Alındı';
+                let statusType = 'preparing';
+
+                const durum = (order.durum || '').toLowerCase().trim();
+
+                if (durum === '' || durum === 'yeni siparis' || durum === 'beklemede') {
+                    status = 'Siparişiniz Alındı';
+                    statusType = 'preparing';
+                } else if (durum === 'onaylandi' || durum === 'hazirlaniyor') {
+                    status = 'Hazırlanıyor';
+                    statusType = 'preparing';
+                } else if (durum === 'hazir') {
+                    status = 'Hazır';
+                    statusType = 'ready';
+                } else if (durum === 'yolda') {
+                    status = 'Yolda';
+                    statusType = 'ready';
+                } else if (durum === 'teslim edildi') {
+                    status = 'Teslim Edildi';
+                    statusType = 'completed';
+                } else if (durum === 'iptal' || durum === 'reddedildi') {
+                    status = 'İptal Edildi';
+                    statusType = 'cancelled';
+                } else {
+                    // Bilinmeyen durum için varsayılan
+                    status = 'Siparişiniz Alındı';
+                    statusType = 'preparing';
+                }
+
+                // Sipariş tarihini formatla
+                const orderDate = order.siparis_tarihi ? new Date(order.siparis_tarihi) : new Date();
+                const formattedOrderDate = orderDate.toLocaleDateString('tr-TR', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                });
+
+                // Teslim tarihini formatla - backend'den gelen teslim_tarihi'ni kullan
+                let formattedDeliveryDate = formattedOrderDate; // Varsayılan olarak sipariş tarihi
+                if (order.teslim_tarihi) {
+                    const deliveryDate = new Date(order.teslim_tarihi);
+                    formattedDeliveryDate = deliveryDate.toLocaleDateString('tr-TR', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                    });
+                }
+
+                // Ürünleri formatla
+                const items = (order.urunler || []).map(urun => ({
+                    name: urun.urun_adi || 'Ürün Adı',
+                    price: urun.birim_fiyat || 0,
+                    adet: urun.adet || 1,
+                    boyut: urun.boyut_adi || urun.boyut || '',
+                    krema: urun.krema_adi || null,
+                    meyve1: urun.meyve1_adi || null,
+                    meyve2: urun.meyve2_adi || null,
+                    image: urun.urun_gorsel || 'https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=200',
+                    quantity_grams: urun.quantity_grams || urun.miktar || null,
+                    quantity_piece: urun.quantity_piece || null
+                }));
+
+                // Müşteri bilgilerini backend'den al
+                const customerInfo = {
+                    name: order.musteri_adi || 'Müşteri bilgisi yok',
+                    phone: order.telefon || 'Bilinmiyor',
+                    address: order.adres || 'Bilinmiyor'
+                };
+
+                return {
+                    id: `#${order.siparis_id}`,
+                    siparis_id: order.siparis_id,
+                    date: formattedOrderDate,
+                    deliveryDate: formattedDeliveryDate,
+                    status: status,
+                    statusType: statusType,
+                    items: items.length > 0 ? items : [{
+                        name: 'Ürün bilgisi yok',
+                        price: 0,
+                        adet: 1,
+                        image: 'https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=200'
+                    }],
+                    customer: customerInfo,
+                    note: order.aciklama || null,
+                    ozelYazi: order.ozel_yazi || null,
+                    // Ödeme bilgileri
+                    odemeYontemi: order.odeme_yontemi || 'Belirtilmemiş',
+                    odemeDurumu: order.odeme_durumu || 'Bekliyor',
+                    islemNo: order.islem_no || null,
+                    total: `${order.toplam_tutar || 0} ₺`
+                };
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // ÖNCE giriş durumunu kontrol et
+            try {
+                const authResponse = await fetch('/api/auth/status', {
+                    credentials: 'include'
+                });
+
+                if (!authResponse.ok) {
+                    // Giriş yapılmamış, giriş sayfasına yönlendir
+                    console.log('❌ Giriş yapılmamış! Giriş sayfasına yönlendiriliyor...');
+                    window.location.href = '/giris.html';
+                    return;
+                }
+
+                const authData = await authResponse.json();
+
+                if (!authData.loggedIn) {
+                    // Giriş yapılmamış, giriş sayfasına yönlendir
+                    console.log('❌ Giriş yapılmamış! Giriş sayfasına yönlendiriliyor...');
+                    window.location.href = '/giris.html';
+                    return;
+                }
+
+                // Giriş yapılmış, devam et
+                console.log('✅ Kullanıcı giriş yapmış - Siparişler yükleniyor...');
+            } catch (error) {
+                console.error('❌ Giriş kontrolü hatası:', error);
+                window.location.href = '/giris.html';
+                return;
+            }
+
+            // URL parametrelerini kontrol et (yeni sipariş varsa)
+            const urlParams = new URLSearchParams(window.location.search);
+            const newOrderId = urlParams.get('new_order');
+
+            if (newOrderId) {
+                console.log(`🆕 Yeni sipariş oluşturuldu: ${newOrderId}`);
+            }
+
+            // Backend'den siparişleri yükle (cache bypass ile)
+            const timestamp = new Date().getTime();
+            await renderOrders(timestamp);
+
+            // Yeni sipariş varsa, kısa bir süre sonra tekrar yükle (veritabanı gecikmesi için)
+            if (newOrderId) {
+                setTimeout(async () => {
+                    console.log('🔄 Yeni sipariş için tekrar yükleniyor...');
+                    await renderOrders(new Date().getTime());
+                }, 1000);
+            }
+
+            updateCartBadge();
+            updateMiniCart();
+            updateAccountLink();
+            updateNavbarAuthStatus(); // Navbar giriş durumunu kontrol et
+        });
+
+        async function renderOrders(timestamp = null) {
+            const container = document.getElementById('ordersContainer');
+            const noOrdersState = document.getElementById('noOrdersState');
+
+            // Loading göster
+            container.innerHTML = '<div style="text-align: center; padding: 60px 20px; color: var(--text-grey);"><p>Yükleniyor...</p></div>';
+
+            // Backend'den siparişleri yükle (cache bypass için timestamp ekle)
+            const cacheTimestamp = timestamp || new Date().getTime();
+            const backendOrders = await loadOrdersFromBackend(cacheTimestamp);
+            const orders = formatBackendOrders(backendOrders);
+
+            console.log(`📋 renderOrders: ${orders.length} adet sipariş formatlandı`);
+
+            console.log(`📋 Formatlanmış siparişler: ${orders.length} adet`);
+
+            if (orders.length === 0) {
+                container.innerHTML = '';
+                noOrdersState.style.display = 'flex';
+                return;
+            }
+
+            noOrdersState.style.display = 'none';
+
+            container.innerHTML = orders.map((order, index) => {
+                // Durum sınıfları ve ikonları
+                let statusClass = 'status-pending';
+                let statusIcon = '⏳';
+
+                const orderStatus = (order.status || 'Alındı').toLowerCase();
+
+                if (orderStatus === 'siparişiniz alındı' || orderStatus === 'alındı') {
+                    statusClass = 'status-preparing';
+                    statusIcon = '✅';
+                } else if (orderStatus === 'hazırlanıyor') {
+                    statusClass = 'status-preparing';
+                    statusIcon = '👨‍🍳';
+                } else if (orderStatus === 'hazır') {
+                    statusClass = 'status-ready';
+                    statusIcon = '✅';
+                } else if (orderStatus === 'yolda') {
+                    statusClass = 'status-ready';
+                    statusIcon = '🚚';
+                } else if (orderStatus === 'teslim edildi') {
+                    statusClass = 'status-success';
+                    statusIcon = '✅';
+                } else if (orderStatus === 'iptal edildi') {
+                    statusClass = 'status-cancelled';
+                    statusIcon = '❌';
+                } else {
+                    // Varsayılan durum
+                    statusClass = 'status-preparing';
+                    statusIcon = '⏳';
+                }
+
+                const item = order.items[0] || {};
+
+                return `
+                    <div class="order-card-new">
+                        <div class="order-card-header">
+                            <div class="order-id-date">
+                                <span class="order-id">Sipariş ${order.id}</span>
+                                <span class="order-date">${order.date}</span>
+                            </div>
+                            <span class="order-status-badge ${statusClass}">${statusIcon} ${order.status}</span>
+                        </div>
+
+                        <div class="order-card-body">
+                            <img src="${item.image}" alt="${item.name}" class="order-product-img" onerror="this.src='https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=200'">
+                            <div class="order-product-details">
+                                <h4>${item.name}</h4>
+                                ${item.quantity_grams ? `<p class="order-quantity">⚖️ ${item.quantity_grams}g</p>` : ''}
+                                <p class="order-quantity">Adet: ${item.adet || 1}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="order-card-footer">
+                            <div class="order-total-section">
+                                <span class="order-total-label">Toplam Tutar</span>
+                                <span class="order-total-price">${order.total}</span>
+                            </div>
+                            <button class="order-detail-btn" onclick="showOrderDetails('${order.siparis_id || order.id}')">
+                                Sipariş Detaylarını Gör
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Sipariş detaylarını göster (siparis_id ile)
+        async function showOrderDetails(siparisId) {
+            // Backend'den sipariş detaylarını çek
+            const backendOrders = await loadOrdersFromBackend();
+            const orders = formatBackendOrders(backendOrders);
+
+            // Siparis ID'yi temizle (# işaretini kaldır)
+            const cleanId = siparisId.replace('#', '');
+            const order = orders.find(o => o.siparis_id == cleanId || o.id.replace('#', '') == cleanId);
+
+            if (!order) {
+                alert('Sipariş bulunamadı');
+                return;
+            }
+
+            document.getElementById('modalOrderTitle').textContent = `Sipariş Detayları ${order.id}`;
+
+            const items = order.items || [];
+
+            document.getElementById('modalOrderBody').innerHTML = `
+                <div class="order-info-section">
+                    <h3>Sipariş Bilgileri</h3>
+                    <div class="order-info-grid">
+                        <div class="order-info-item">
+                            <span class="info-label">Sipariş Tarihi:</span>
+                            <span class="info-value">${order.date}</span>
+                        </div>
+                        <div class="order-info-item">
+                            <span class="info-label">Teslim Tarihi:</span>
+                            <span class="info-value">${order.deliveryDate}</span>
+                        </div>
+                        <div class="order-info-item">
+                            <span class="info-label">Durum:</span>
+                            <span class="info-value">${order.status}</span>
+                        </div>
+                        <div class="order-info-item">
+                            <span class="info-label">Sipariş No:</span>
+                            <span class="info-value">${order.id}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="order-products-section">
+                    <h3>Ürünler</h3>
+                    ${items.map(item => `
+                        <div class="order-product-card">
+                            <img src="${item.image}" alt="${item.name}" class="order-product-image" onerror="this.src='https://images.unsplash.com/photo-1578985545062-69929b4aae93?w=200'">
+                            <div class="order-product-info">
+                                <h4>${item.name}</h4>
+                                ${item.boyut && !item.quantity_grams ? `<p class="order-product-size">Boyut: ${item.boyut}</p>` : ''}
+                                ${item.quantity_grams ? `<p class="order-product-size">⚖️ Miktar: ${item.quantity_grams} gram</p>` : ''}
+                                <p class="order-product-quantity">Adet: ${item.adet || 1}</p>
+                                ${item.krema ? `<p class="order-product-cream">🍰 Krema: ${item.krema}</p>` : ''}
+                                ${item.meyve1 ? `<p class="order-product-fruit">🍓 Meyve: ${item.meyve1}${item.meyve2 ? `, ${item.meyve2}` : ''}</p>` : ''}
+                                <p class="order-product-price">${item.price || 0} ₺</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="order-customer-section">
+                    <h3>Müşteri Bilgileri</h3>
+                    <div class="customer-info">
+                        <p><strong>Ad Soyad:</strong> ${order.customer?.name || 'Bilinmiyor'}</p>
+                        <p><strong>Telefon:</strong> ${order.customer?.phone || 'Bilinmiyor'}</p>
+                        <p><strong>Adres:</strong> ${order.customer?.address || 'Bilinmiyor'}</p>
+                    </div>
+                </div>
+
+                <div class="order-payment-section">
+                    <h3>💳 Ödeme Bilgileri</h3>
+                    <div class="payment-info">
+                        <p><strong>Ödeme Yöntemi:</strong> ${order.odemeYontemi || 'Belirtilmemiş'}</p>
+                        <p><strong>Ödeme Durumu:</strong> <span class="${order.odemeDurumu === 'Onaylandi' ? 'text-green' : 'text-orange'}">${order.odemeDurumu === 'Onaylandi' ? '✅ Ödendi' : '⏳ ' + (order.odemeDurumu || 'Bekliyor')}</span></p>
+                        ${order.islemNo ? `<p><strong>İşlem No:</strong> ${order.islemNo}</p>` : ''}
+                    </div>
+                </div>
+
+                ${order.ozelYazi ? `
+                <div class="order-special-section">
+                    <h3>🎂 Pasta Üzeri Yazı</h3>
+                    <div class="special-text">
+                        <p>"${order.ozelYazi}"</p>
+                    </div>
+                </div>
+                ` : ''}
+
+                ${order.note ? `
+                <div class="order-note-section">
+                    <h3>📝 Sipariş Notu</h3>
+                    <div class="order-note">
+                        <p>${order.note}</p>
+                    </div>
+                </div>
+                ` : ''}
+
+                <div class="order-detail-total">
+                    <span>Toplam Tutar</span>
+                    <span class="total-amount">${order.total}</span>
+                </div>
+            `;
+
+            document.getElementById('orderModal').classList.add('show');
+        }
+
+        // Modal kapatma event listener'ları
+
+        document.querySelector('.order-modal-close')?.addEventListener('click', () => {
+            document.getElementById('orderModal').classList.remove('show');
+        });
+        document.querySelector('.order-modal-backdrop')?.addEventListener('click', () => {
+            document.getElementById('orderModal').classList.remove('show');
+        });
+    </script>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <span>🎂</span>
+                    <h3>Ünver Pasta Cafe</h3>
+                </div>
+                <p class="footer-desc">1960'tan beri en lezzetli pastaları sizlerle buluşturuyoruz.</p>
+            </div>
+
+            <div class="footer-section">
+                <h4>Hızlı Linkler</h4>
+                <ul class="footer-links">
+                    <li><a href="index.html">Ana Sayfa</a></li>
+                    <li><a href="siparislerim.html">Siparişlerim</a></li>
+                    <li><a href="hesabim.html">Hesabım</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>İletişim</h4>
+                <ul class="footer-contact">
+                    <li>📍 Ferit Selim Paşa Caddesi No: 83 34180 34/İstanbul</li>
+                    <li>📞 +90 212 556 3029</li>
+                    <li>📱 instagram unverpastacafe</li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h4>Çalışma Saatleri</h4>
+                <ul class="footer-hours">
+                    <li>Hergün</li>
+                    <li>06.00 - 00.00</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2024 Ünver Pasta Cafe. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+</body>
+
+</html>
